@@ -29,6 +29,9 @@ env/
 # Environment variables
 .env
 .env.local
+.env.bak
+.env.bak*
+*.env.bak
 
 # IDE
 .vscode/
