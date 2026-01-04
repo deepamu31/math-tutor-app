@@ -526,10 +526,11 @@ def tutor_node(state: MathTutorState) -> MathTutorState:
                 except Exception as fallback_error:
                     print(f"❌ Fallback mode also failed: {fallback_error}")
                     # Fallback failed, raise the original error
+                    provider_name = "Groq" if use_groq else ("Gemini" if (use_gemini and GEMINI_AVAILABLE) else "OpenAI")
                     if "api key" in error_str.lower() or "401" in error_str or "authentication" in error_str.lower():
-                        raise ValueError("OpenAI API key is invalid or not set. Please check your .env file.")
+                        raise ValueError(f"{provider_name} API key is invalid or not set. Please check your .env file.")
                     elif "429" in error_str or "quota" in error_str.lower() or "insufficient_quota" in error_str.lower():
-                        raise ValueError("OpenAI API quota exceeded. Please check your billing and usage at https://platform.openai.com/usage")
+                        raise ValueError(f"{provider_name} API quota exceeded. Please check your billing and usage.")
                     raise
             else:
                 # Check if it's a simple greeting - provide fallback response
@@ -541,10 +542,11 @@ def tutor_node(state: MathTutorState) -> MathTutorState:
                     return state
                 
                 # No fallback possible, raise the error
+                provider_name = "Groq" if use_groq else ("Gemini" if (use_gemini and GEMINI_AVAILABLE) else "OpenAI")
                 if "api key" in error_str.lower() or "401" in error_str or "authentication" in error_str.lower():
-                    raise ValueError("OpenAI API key is invalid or not set. Please check your .env file.")
+                    raise ValueError(f"{provider_name} API key is invalid or not set. Please check your .env file.")
                 elif "429" in error_str or "quota" in error_str.lower() or "insufficient_quota" in error_str.lower():
-                    raise ValueError("OpenAI API quota exceeded. Please check your billing and usage at https://platform.openai.com/usage")
+                    raise ValueError(f"{provider_name} API quota exceeded. Please check your billing and usage.")
                 raise
         
         # If we got here, LLM worked (no exception)
@@ -705,13 +707,29 @@ def tutor_node(state: MathTutorState) -> MathTutorState:
         print(f"❌ Tutoring node error: {error_msg}")
         print(f"Full traceback:\n{error_traceback}")
         
+        # Determine which provider is being used for better error messages
+        provider_name = "API"
+        provider_key_name = "API key"
+        if use_groq:
+            provider_name = "Groq"
+            provider_key_name = "GROQ_API_KEY"
+        elif use_gemini and GEMINI_AVAILABLE:
+            provider_name = "Gemini"
+            provider_key_name = "GOOGLE_API_KEY"
+        else:
+            provider_name = "OpenAI"
+            provider_key_name = "OPENAI_API_KEY"
+        
         # Check for specific error types
         if "api key" in error_msg.lower() or "authentication" in error_msg.lower() or "401" in error_msg:
-            error_content = "I need a valid OpenAI API key to help you. Please check your configuration."
+            error_content = f"I need a valid {provider_name} API key to help you. Please check your configuration."
         elif "quota" in error_msg.lower() or "429" in error_msg or "insufficient_quota" in error_msg.lower():
-            error_content = "I've run out of OpenAI API credits. Please check your billing and usage at https://platform.openai.com/usage and add credits to your account."
-        elif "openai" in error_msg.lower():
-            error_content = "I'm having trouble connecting to OpenAI. Please check your API key and try again."
+            if provider_name == "Groq":
+                error_content = f"I've run out of {provider_name} API credits. Please check your usage at https://console.groq.com/usage"
+            else:
+                error_content = f"I've run out of {provider_name} API credits. Please check your billing and usage."
+        elif "openai" in error_msg.lower() or "groq" in error_msg.lower() or "gemini" in error_msg.lower():
+            error_content = f"I'm having trouble connecting to {provider_name}. Please check your API key and try again."
         else:
             error_content = f"I encountered an error: {error_msg[:100]}. Please try again or ask a different question."
         
@@ -721,9 +739,15 @@ def tutor_node(state: MathTutorState) -> MathTutorState:
         # Always add a clear error message to the conversation
         error_content_to_add = error_content
         if "quota" in error_msg.lower() or "429" in error_msg:
-            error_content_to_add = "I've run out of OpenAI API credits. Please check your billing and add credits at https://platform.openai.com/usage"
+            if provider_name == "Groq":
+                error_content_to_add = f"I've run out of {provider_name} API credits. Please check your usage at https://console.groq.com/usage"
+            else:
+                error_content_to_add = f"I've run out of {provider_name} API credits. Please check your billing and add credits."
         elif "api key" in error_msg.lower() or "401" in error_msg or "authentication" in error_msg.lower() or "didn't provide" in error_msg.lower():
-            error_content_to_add = "I need a valid OpenAI API key to help you. Please check your .env file and make sure OPENAI_API_KEY is set correctly, then restart the server."
+            if provider_name == "Groq":
+                error_content_to_add = f"I need a valid {provider_name} API key to help you. Please check your .env file and make sure {provider_key_name} is set correctly, then restart the server. Get your key from https://console.groq.com/keys"
+            else:
+                error_content_to_add = f"I need a valid {provider_name} API key to help you. Please check your .env file and make sure {provider_key_name} is set correctly, then restart the server."
         
         # Ensure we have at least one message
         if not messages or not any(isinstance(m, AIMessage) for m in messages):
