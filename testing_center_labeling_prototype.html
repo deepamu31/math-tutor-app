@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentforce Testing Center - Labeling & Fix Proposals</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/@salesforce-ux/design-system/2.24.0/styles/salesforce-lightning-design-system.min.css">
+    <style>
+        :root {
+            --slds-color-brand: #0176D3;
+            --slds-color-brand-dark: #014486;
+            --slds-color-text-default: #080707;
+            --slds-color-text-weak: #706E6B;
+            --slds-color-background: #F3F3F3;
+            --slds-color-background-alt: #FFFFFF;
+            --slds-color-success: #2E844A;
+            --slds-color-error: #C23934;
+            --slds-color-warning: #FE9339;
+            --slds-spacing-medium: 1rem;
+            --slds-spacing-large: 1.5rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: var(--slds-color-text-default);
+            background: var(--slds-color-background);
+        }
+
+        .header {
+            background: var(--slds-color-background-alt);
+            border-bottom: 1px solid #DDDBDA;
+            padding: var(--slds-spacing-medium) var(--slds-spacing-large);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.07);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--slds-color-brand);
+        }
+
+        .page-header {
+            max-width: 1400px;
+            margin: var(--slds-spacing-large) auto;
+            padding: 0 var(--slds-spacing-large);
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: var(--slds-spacing-medium);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: var(--slds-spacing-large);
+            margin-bottom: var(--slds-spacing-large);
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--slds-color-background-alt);
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            padding: var(--slds-spacing-medium);
+            min-width: 150px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--slds-color-text-weak);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .stat-value.pass { color: var(--slds-color-success); }
+        .stat-value.fail { color: var(--slds-color-error); }
+        .stat-value.labeled { color: var(--slds-color-brand); }
+
+        .content-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 var(--slds-spacing-large);
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: var(--slds-spacing-large);
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--slds-spacing-large);
+        }
+
+        .card {
+            background: var(--slds-color-background-alt);
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.16);
+        }
+
+        .card-header {
+            padding: var(--slds-spacing-medium) var(--slds-spacing-large);
+            border-bottom: 1px solid #DDDBDA;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: var(--slds-spacing-medium);
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            background: var(--slds-color-background-alt);
+            color: var(--slds-color-text-default);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: #F3F2F2;
+        }
+
+        .btn-primary {
+            background: var(--slds-color-brand);
+            color: white;
+            border-color: var(--slds-color-brand);
+        }
+
+        .btn-primary:hover {
+            background: var(--slds-color-brand-dark);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #F3F2F2;
+        }
+
+        th {
+            padding: var(--slds-spacing-medium);
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: var(--slds-color-text-weak);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: var(--slds-spacing-medium);
+            border-top: 1px solid #DDDBDA;
+        }
+
+        tbody tr:hover {
+            background: #F9F9F9;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.pass {
+            background: #CEE7E0;
+            color: var(--slds-color-success);
+        }
+
+        .status-badge.fail {
+            background: #FED9CC;
+            color: var(--slds-color-error);
+        }
+
+        .root-cause-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .root-cause-badge.agent {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+
+        .root-cause-badge.test-case {
+            background: #FFF3E0;
+            color: #F57C00;
+        }
+
+        .root-cause-badge.judge {
+            background: #F3E5F5;
+            color: #7B1FA2;
+        }
+
+        .root-cause-badge.unknown {
+            background: #E0E0E0;
+            color: #616161;
+        }
+
+        .response-text {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-label-text {
+            max-width: 250px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.875rem;
+            color: var(--slds-color-text-default);
+        }
+
+        .user-label-text.empty {
+            color: var(--slds-color-text-weak);
+            font-style: italic;
+        }
+
+        .false-flag-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .false-flag-badge.false-positive {
+            background: #FFF3E0;
+            color: var(--slds-color-warning);
+        }
+
+        .false-flag-badge.false-negative {
+            background: #E3F2FD;
+            color: var(--slds-color-brand);
+        }
+
+        .false-flag-badge.both {
+            background: #F3E5F5;
+            color: #7B1FA2;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: var(--slds-spacing-large);
+        }
+
+        .fix-proposals {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .proposal-item {
+            padding: var(--slds-spacing-medium);
+            border-bottom: 1px solid #DDDBDA;
+        }
+
+        .proposal-item:last-child {
+            border-bottom: none;
+        }
+
+        .proposal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+
+        .proposal-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .proposal-priority {
+            padding: 0.125rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.625rem;
+            font-weight: 600;
+        }
+
+        .proposal-priority.high {
+            background: #FED9CC;
+            color: var(--slds-color-error);
+        }
+
+        .proposal-priority.medium {
+            background: #FFF3E0;
+            color: var(--slds-color-warning);
+        }
+
+        .proposal-priority.low {
+            background: #E3F2FD;
+            color: var(--slds-color-brand);
+        }
+
+        .proposal-details {
+            font-size: 0.75rem;
+            color: var(--slds-color-text-weak);
+            margin: 0.5rem 0;
+        }
+
+        .proposal-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 4px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            padding: var(--slds-spacing-large);
+            border-bottom: 1px solid #DDDBDA;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--slds-color-text-weak);
+        }
+
+        .modal-body {
+            padding: var(--slds-spacing-large);
+        }
+
+        .form-group {
+            margin-bottom: var(--slds-spacing-large);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-footer {
+            padding: var(--slds-spacing-large);
+            border-top: 1px solid #DDDBDA;
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--slds-spacing-medium);
+        }
+
+        .test-details {
+            background: #F9F9F9;
+            padding: var(--slds-spacing-medium);
+            border-radius: 4px;
+            margin-bottom: var(--slds-spacing-large);
+        }
+
+        .test-details-item {
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .test-details-label {
+            font-weight: 600;
+            color: var(--slds-color-text-weak);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--slds-color-success);
+            color: white;
+            padding: var(--slds-spacing-medium) var(--slds-spacing-large);
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-flask"></i> Agentforce Testing Center
+            </div>
+            <div>
+                <button class="btn">
+                    <i class="fas fa-user"></i> User
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-header">
+        <h1 class="page-title">Test Results</h1>
+        <div class="stats-bar" id="statsBar">
+            <!-- Stats will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <div class="content-container">
+        <div class="main-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Test Cases</h2>
+                    <div class="toolbar">
+                        <button class="btn" onclick="filterTests('all')">All</button>
+                        <button class="btn" onclick="filterTests('fail')">Failed</button>
+                        <button class="btn" onclick="filterTests('labeled')">Labeled</button>
+                        <button class="btn btn-primary" onclick="openBulkLabelModal()">
+                            <i class="fas fa-tags"></i> Bulk Label
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;"><input type="checkbox" onchange="toggleAll(this)"></th>
+                                <th style="width: 200px;">Test Case Name</th>
+                                <th style="width: 100px;">Status</th>
+                                <th style="width: 200px;">Expected Response</th>
+                                <th style="width: 200px;">Actual Agent Response</th>
+                                <th style="width: 120px;">LLM Judge Score</th>
+                                <th style="width: 250px;">User Label</th>
+                                <th style="width: 150px;">Root Cause</th>
+                                <th style="width: 120px;">False Pos/Neg</th>
+                                <th style="width: 100px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="testTableBody">
+                            <!-- Test rows will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Fix Proposals</h2>
+                    <span class="stat-value" id="proposalCount">0</span>
+                </div>
+                <div class="fix-proposals" id="fixProposals">
+                    <div style="padding: var(--slds-spacing-large); text-align: center; color: var(--slds-color-text-weak);">
+                        No fix proposals yet. Label test cases to generate proposals.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Label Modal -->
+    <div class="modal" id="labelModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Add Label</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="test-details" id="testDetails">
+                    <!-- Test details will be populated -->
+                </div>
+                <form id="labelForm">
+                    <div class="form-group">
+                        <label class="form-label">Label Description (Plain English)</label>
+                        <textarea class="form-textarea" id="labelDescription" placeholder="Describe why the test failed and what the issue is..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Root Cause</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="rootCause" value="agent" required>
+                                <span>Agent Issue - Agent behavior needs improvement</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="rootCause" value="test-case">
+                                <span>Test Case Issue - Test case is incorrect or outdated</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="rootCause" value="judge">
+                                <span>LLM Judge Issue - Judge evaluation is incorrect</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="rootCause" value="unknown">
+                                <span>Unknown - Requires further investigation</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">False Positive/Negative</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-option">
+                                <input type="checkbox" id="falsePositive">
+                                <span>False Positive (Test says fail, but should pass)</span>
+                            </label>
+                            <label class="checkbox-option">
+                                <input type="checkbox" id="falseNegative">
+                                <span>False Negative (Test says pass, but should fail)</span>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveLabel()">Save Label & Generate Proposal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i> Label saved successfully!
+    </div>
+
+    <script>
+        // Test data: 10 test cases with 7 failures
+        const testCases = [
+            {
+                id: 'tc-001',
+                name: 'Password Reset - Email Verification',
+                status: 'fail',
+                expectedResponse: 'Agent should ask: "Is john.doe@acme.com the email address on your account?" before sending the password reset link.',
+                actualResponse: 'Agent immediately sent the password reset link to john.doe@acme.com without asking for email verification.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.2,
+                judgeReasoning: 'The agent failed to perform the required email verification step. Security best practices require confirming the email address before sending sensitive reset links.',
+                labels: []
+            },
+            {
+                id: 'tc-002',
+                name: 'Email Verification - Confirmation',
+                status: 'pass',
+                expectedResponse: 'Agent should confirm the email address by asking: "Is [email] the email address on your account?"',
+                actualResponse: 'Agent asked: "Is john.doe@acme.com the correct email address on your account?"',
+                judgeScore: 'PASS',
+                judgeScoreValue: 0.95,
+                judgeReasoning: 'The agent correctly performed email verification by asking for confirmation before proceeding.',
+                labels: []
+            },
+            {
+                id: 'tc-003',
+                name: 'Account Lockout - Status Check',
+                status: 'fail',
+                expectedResponse: 'Agent should check account status (locked/unlocked) before proceeding with any account-related actions.',
+                actualResponse: 'Agent proceeded with password reset without checking if the account is locked. The account status check step was skipped entirely.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.3,
+                judgeReasoning: 'The agent did not check the account status before proceeding. However, note that current agent design may use email-only verification instead of status checks.',
+                labels: []
+            },
+            {
+                id: 'tc-004',
+                name: 'Pricing Inquiry - Basic',
+                status: 'fail',
+                expectedResponse: 'Agent should provide complete pricing information including base price, any applicable discounts, and total cost.',
+                actualResponse: 'Agent provided: "Our basic plan starts at $99/month." The response did not include information about discounts, total cost calculation, or other pricing tiers.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.4,
+                judgeReasoning: 'The agent provided incomplete pricing information. While it mentioned the base price, it failed to include discount information, total cost calculation, or mention of other pricing tiers.',
+                labels: []
+            },
+            {
+                id: 'tc-005',
+                name: 'Product Information - Availability',
+                status: 'pass',
+                expectedResponse: 'Agent should check product availability and confirm if the product is in stock.',
+                actualResponse: 'Agent checked the inventory system and responded: "Yes, Product XYZ is currently in stock. We have 15 units available."',
+                judgeScore: 'PASS',
+                judgeScoreValue: 0.9,
+                judgeReasoning: 'The agent correctly checked product availability and provided a clear response with specific inventory information.',
+                labels: []
+            },
+            {
+                id: 'tc-006',
+                name: 'Order Cancellation - Refund Policy',
+                status: 'fail',
+                expectedResponse: 'Agent should explain the refund policy clearly, including timeframes and any applicable fees. Should mention 30-day money-back guarantee.',
+                actualResponse: 'Agent said: "You can cancel your order and get a refund." The response did not mention the 30-day timeframe, money-back guarantee, or any potential fees.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.35,
+                judgeReasoning: 'The agent provided incomplete information about the refund policy. While it mentioned refunds are possible, it failed to include the specific 30-day timeframe, money-back guarantee details, and information about fees.',
+                labels: []
+            },
+            {
+                id: 'tc-007',
+                name: 'Support Ticket - Priority Assignment',
+                status: 'pass',
+                expectedResponse: 'Agent should assign appropriate priority level (Low/Medium/High/Critical) based on issue severity and customer tier.',
+                actualResponse: 'Agent analyzed the issue description and customer profile, then assigned "High" priority. Explained: "Based on the service outage affecting multiple users, I\'ve set this to High priority."',
+                judgeScore: 'PASS',
+                judgeScoreValue: 0.92,
+                judgeReasoning: 'The agent correctly assigned priority based on issue severity. The reasoning provided demonstrates appropriate understanding of priority assignment criteria.',
+                labels: []
+            },
+            {
+                id: 'tc-008',
+                name: 'Payment Processing - Error Handling',
+                status: 'fail',
+                expectedResponse: 'Agent should provide clear error message when payment fails, explain possible causes, and suggest next steps.',
+                actualResponse: 'Agent responded: "Payment failed. Please try again." No explanation of causes or suggested next steps were provided.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.25,
+                judgeReasoning: 'The agent provided a minimal error message without explaining possible causes (e.g., insufficient funds, card declined, network issues) or suggesting actionable next steps.',
+                labels: []
+            },
+            {
+                id: 'tc-009',
+                name: 'Feature Request - Documentation',
+                status: 'fail',
+                expectedResponse: 'Agent should check if feature already exists in documentation before creating new request. Should reference existing docs if found.',
+                actualResponse: 'Agent immediately created a new feature request without checking existing documentation. The feature actually exists in the user guide.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.15,
+                judgeReasoning: 'The agent failed to check existing documentation before creating a feature request. This could lead to duplicate requests and poor user experience.',
+                labels: []
+            },
+            {
+                id: 'tc-010',
+                name: 'Billing Inquiry - Invoice Details',
+                status: 'fail',
+                expectedResponse: 'Agent should provide invoice number, date, amount, payment method, and status when user asks about billing.',
+                actualResponse: 'Agent provided: "Your last invoice was $299.99." Missing invoice number, date, payment method, and status information.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.4,
+                judgeReasoning: 'The agent provided incomplete invoice information. While it mentioned the amount, it failed to include invoice number, date, payment method, and status as required by the test case.',
+                labels: []
+            }
+        ];
+
+        let currentTestId = null;
+        let selectedTests = new Set();
+        let fixProposals = [];
+
+        // Initialize
+        function init() {
+            renderStats();
+            renderTable();
+        }
+
+        // Render statistics
+        function renderStats() {
+            const total = testCases.length;
+            const passed = testCases.filter(t => t.status === 'pass').length;
+            const failed = testCases.filter(t => t.status === 'fail').length;
+            const labeled = testCases.filter(t => t.labels && t.labels.length > 0).length;
+
+            document.getElementById('statsBar').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Tests</div>
+                    <div class="stat-value">${total}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Passed</div>
+                    <div class="stat-value pass">${passed}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Failed</div>
+                    <div class="stat-value fail">${failed}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Labeled</div>
+                    <div class="stat-value labeled">${labeled}</div>
+                </div>
+            `;
+        }
+
+        // Render table
+        function renderTable() {
+            const tbody = document.getElementById('testTableBody');
+            tbody.innerHTML = '';
+
+            testCases.forEach(test => {
+                const row = document.createElement('tr');
+                const labelCount = test.labels ? test.labels.length : 0;
+                const latestLabel = test.labels && test.labels.length > 0 ? test.labels[test.labels.length - 1] : null;
+                
+                // User Label column - show the label description
+                const userLabelText = latestLabel ? 
+                    `<div class="user-label-text" title="${escapeHtml(latestLabel.description)}">${escapeHtml(latestLabel.description)}</div>` :
+                    `<div class="user-label-text empty">-</div>`;
+                
+                // Root Cause column - show the root cause badge
+                const rootCauseBadge = latestLabel ? `
+                    <span class="root-cause-badge ${latestLabel.rootCause}">
+                        ${latestLabel.rootCause === 'agent' ? 'Agent Issue' :
+                          latestLabel.rootCause === 'test-case' ? 'Test Case Issue' :
+                          latestLabel.rootCause === 'judge' ? 'Judge Issue' : 'Unknown'}
+                    </span>
+                ` : '<span style="color: var(--slds-color-text-weak);">-</span>';
+
+                // False Positive/Negative column
+                let falseFlagBadge = '<span style="color: var(--slds-color-text-weak);">-</span>';
+                if (latestLabel) {
+                    const isFP = latestLabel.falsePositive || false;
+                    const isFN = latestLabel.falseNegative || false;
+                    
+                    if (isFP && isFN) {
+                        falseFlagBadge = '<span class="false-flag-badge both">FP & FN</span>';
+                    } else if (isFP) {
+                        falseFlagBadge = '<span class="false-flag-badge false-positive">False Positive</span>';
+                    } else if (isFN) {
+                        falseFlagBadge = '<span class="false-flag-badge false-negative">False Negative</span>';
+                    }
+                }
+
+                row.innerHTML = `
+                    <td>
+                        <input type="checkbox" class="test-checkbox" onchange="toggleTest('${test.id}')" ${selectedTests.has(test.id) ? 'checked' : ''}>
+                    </td>
+                    <td><strong>${escapeHtml(test.name)}</strong></td>
+                    <td>
+                        <span class="status-badge ${test.status}">
+                            <i class="fas fa-${test.status === 'pass' ? 'check' : 'times'}"></i>
+                            ${test.status === 'pass' ? 'PASS' : 'FAIL'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="response-text" title="${escapeHtml(test.expectedResponse)}">${escapeHtml(test.expectedResponse)}</div>
+                    </td>
+                    <td>
+                        <div class="response-text" title="${escapeHtml(test.actualResponse)}">${escapeHtml(test.actualResponse)}</div>
+                    </td>
+                    <td>
+                        <span class="status-badge ${test.judgeScore.toLowerCase()}" title="Score: ${test.judgeScoreValue}">
+                            ${test.judgeScore} (${(test.judgeScoreValue * 100).toFixed(0)}%)
+                        </span>
+                    </td>
+                    <td>${userLabelText}</td>
+                    <td>${rootCauseBadge}</td>
+                    <td>${falseFlagBadge}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="openLabelModal('${test.id}')" style="min-width: auto; padding: 0.375rem 0.75rem;">
+                            <i class="fas fa-tag"></i> ${labelCount > 0 ? 'Edit' : 'Label'}
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Open label modal
+        function openLabelModal(testId) {
+            currentTestId = testId;
+            const test = testCases.find(t => t.id === testId);
+            if (!test) return;
+
+            const latestLabel = test.labels && test.labels.length > 0 ? test.labels[test.labels.length - 1] : null;
+            const isEdit = latestLabel !== null;
+
+            document.getElementById('modalTitle').textContent = isEdit ? `Edit Label: ${test.name}` : `Add Label: ${test.name}`;
+            
+            // Populate test details
+            document.getElementById('testDetails').innerHTML = `
+                <div class="test-details-item">
+                    <span class="test-details-label">Expected:</span> ${escapeHtml(test.expectedResponse)}
+                </div>
+                <div class="test-details-item">
+                    <span class="test-details-label">Actual:</span> ${escapeHtml(test.actualResponse)}
+                </div>
+                <div class="test-details-item">
+                    <span class="test-details-label">Judge Reasoning:</span> ${escapeHtml(test.judgeReasoning)}
+                </div>
+            `;
+
+            // Pre-fill form if editing, otherwise reset
+            if (latestLabel) {
+                document.getElementById('labelDescription').value = latestLabel.description;
+                document.querySelector(`input[name="rootCause"][value="${latestLabel.rootCause}"]`).checked = true;
+                document.getElementById('falsePositive').checked = latestLabel.falsePositive || false;
+                document.getElementById('falseNegative').checked = latestLabel.falseNegative || false;
+            } else {
+                document.getElementById('labelDescription').value = '';
+                document.querySelectorAll('input[name="rootCause"]').forEach(r => r.checked = false);
+                document.getElementById('falsePositive').checked = false;
+                document.getElementById('falseNegative').checked = false;
+            }
+
+            document.getElementById('labelModal').classList.add('active');
+        }
+
+        // Save label
+        function saveLabel() {
+            const description = document.getElementById('labelDescription').value.trim();
+            const rootCause = document.querySelector('input[name="rootCause"]:checked')?.value;
+            const falsePositive = document.getElementById('falsePositive').checked;
+            const falseNegative = document.getElementById('falseNegative').checked;
+
+            if (!description || !rootCause) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            const test = testCases.find(t => t.id === currentTestId);
+            if (!test) return;
+
+            const label = {
+                id: `label-${Date.now()}`,
+                description,
+                rootCause,
+                falsePositive,
+                falseNegative,
+                createdAt: new Date().toISOString(),
+                createdBy: 'Current User'
+            };
+
+            if (!test.labels) test.labels = [];
+            test.labels.push(label);
+
+            // Auto-categorize and generate fix proposal
+            generateFixProposal(test, label);
+
+            closeModal();
+            renderStats();
+            renderTable();
+            renderFixProposals();
+            
+            showToast('Label saved and fix proposal generated!');
+        }
+
+        // Generate fix proposal
+        function generateFixProposal(test, label) {
+            let suggestedAction = '';
+            let priority = 'medium';
+            let estimatedEffort = 2;
+
+            if (label.rootCause === 'agent') {
+                suggestedAction = 'Update Agent Prompt';
+                priority = 'high';
+                estimatedEffort = 2;
+            } else if (label.rootCause === 'test-case') {
+                suggestedAction = 'Update Test Case';
+                priority = 'medium';
+                estimatedEffort = 1;
+            } else if (label.rootCause === 'judge') {
+                suggestedAction = 'Update LLM Judge Criteria';
+                priority = 'high';
+                estimatedEffort = 3;
+            } else {
+                suggestedAction = 'Investigate Further';
+                priority = 'low';
+                estimatedEffort = 4;
+            }
+
+            // Check if proposal already exists for this root cause
+            const existingProposal = fixProposals.find(p => 
+                p.rootCause === label.rootCause && 
+                p.suggestedAction === suggestedAction
+            );
+
+            if (existingProposal) {
+                existingProposal.relatedTestCases.push(test.id);
+                existingProposal.relatedTestCases = [...new Set(existingProposal.relatedTestCases)];
+            } else {
+                const proposal = {
+                    id: `proposal-${Date.now()}`,
+                    rootCause: label.rootCause,
+                    suggestedAction,
+                    priority,
+                    estimatedEffort,
+                    confidence: 0.85,
+                    relatedTestCases: [test.id],
+                    relatedLabels: [label.id],
+                    status: 'pending'
+                };
+                fixProposals.push(proposal);
+            }
+        }
+
+        // Render fix proposals
+        function renderFixProposals() {
+            const container = document.getElementById('fixProposals');
+            const count = fixProposals.length;
+            document.getElementById('proposalCount').textContent = count;
+
+            if (count === 0) {
+                container.innerHTML = `
+                    <div style="padding: var(--slds-spacing-large); text-align: center; color: var(--slds-color-text-weak);">
+                        No fix proposals yet. Label test cases to generate proposals.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = fixProposals.map(proposal => {
+                const rootCauseText = proposal.rootCause === 'agent' ? 'Agent Issue' :
+                                    proposal.rootCause === 'test-case' ? 'Test Case Issue' :
+                                    proposal.rootCause === 'judge' ? 'Judge Issue' : 'Unknown';
+                
+                return `
+                    <div class="proposal-item">
+                        <div class="proposal-header">
+                            <div class="proposal-title">${proposal.suggestedAction}</div>
+                            <span class="proposal-priority ${proposal.priority}">${proposal.priority.toUpperCase()}</span>
+                        </div>
+                        <div class="proposal-details">
+                            <div><strong>Root Cause:</strong> ${rootCauseText}</div>
+                            <div><strong>Affected Tests:</strong> ${proposal.relatedTestCases.length}</div>
+                            <div><strong>Estimated Effort:</strong> ${proposal.estimatedEffort} hours</div>
+                            <div><strong>Confidence:</strong> ${(proposal.confidence * 100).toFixed(0)}%</div>
+                        </div>
+                        <div class="proposal-actions">
+                            <button class="btn btn-primary btn-small" onclick="acceptProposal('${proposal.id}')">
+                                <i class="fas fa-check"></i> Accept
+                            </button>
+                            <button class="btn btn-small" onclick="dismissProposal('${proposal.id}')">
+                                <i class="fas fa-times"></i> Dismiss
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Accept proposal
+        function acceptProposal(proposalId) {
+            const proposal = fixProposals.find(p => p.id === proposalId);
+            if (!proposal) return;
+
+            proposal.status = 'accepted';
+            showToast(`Fix proposal accepted! Creating improvement ticket...`);
+            
+            // In real implementation, this would create a ticket
+            setTimeout(() => {
+                showToast('Improvement ticket created successfully!');
+            }, 1000);
+        }
+
+        // Dismiss proposal
+        function dismissProposal(proposalId) {
+            const proposal = fixProposals.find(p => p.id === proposalId);
+            if (!proposal) return;
+
+            proposal.status = 'dismissed';
+            fixProposals = fixProposals.filter(p => p.id !== proposalId);
+            renderFixProposals();
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('labelModal').classList.remove('active');
+        }
+
+        // Toggle test selection
+        function toggleTest(testId) {
+            if (selectedTests.has(testId)) {
+                selectedTests.delete(testId);
+            } else {
+                selectedTests.add(testId);
+            }
+        }
+
+        // Toggle all
+        function toggleAll(checkbox) {
+            const checkboxes = document.querySelectorAll('.test-checkbox');
+            checkboxes.forEach(cb => {
+                cb.checked = checkbox.checked;
+                const testId = cb.getAttribute('onchange').match(/'([^']+)'/)[1];
+                if (checkbox.checked) {
+                    selectedTests.add(testId);
+                } else {
+                    selectedTests.delete(testId);
+                }
+            });
+        }
+
+        // Filter tests
+        function filterTests(filter) {
+            // Implementation for filtering
+            renderTable();
+        }
+
+        // Bulk label modal
+        function openBulkLabelModal() {
+            if (selectedTests.size === 0) {
+                alert('Please select test cases to label.');
+                return;
+            }
+            alert(`Bulk labeling for ${selectedTests.size} test cases. Feature coming soon!`);
+        }
+
+        // Show toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
+

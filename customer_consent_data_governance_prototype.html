@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Consent & Data Governance Portal - HackerOne AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1a1a1a;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px 32px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-subtitle {
+            font-size: 16px;
+            color: #6b7280;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .nav-tab {
+            padding: 16px 24px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #6b7280;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .nav-tab:hover {
+            color: #667eea;
+        }
+
+        .nav-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .nav-tab-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Feature Cards Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 28px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+
+        .feature-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+        }
+
+        .feature-desc {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .feature-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.real-time {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge.api {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .badge.audited {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .badge.automated {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .badge.compliant {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        /* Consent Management Section */
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .consent-category {
+            margin-bottom: 32px;
+            padding: 24px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .category-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 56px;
+            height: 32px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: 0.3s;
+            border-radius: 32px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #10b981;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .category-desc {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+
+        .consent-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .consent-option {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .option-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .option-desc {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        /* Data Usage Table */
+        .data-usage-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 24px;
+        }
+
+        .data-usage-table th {
+            text-align: left;
+            padding: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .data-usage-table td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+        }
+
+        .data-usage-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.active {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        /* Policy Settings */
+        .policy-group {
+            margin-bottom: 32px;
+            padding: 24px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .policy-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .policy-item:last-child {
+            border-bottom: none;
+        }
+
+        .policy-info {
+            flex: 1;
+        }
+
+        .policy-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .policy-desc {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .policy-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            margin-left: 24px;
+        }
+
+        .policy-edit-btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 16px;
+            transition: background 0.2s;
+        }
+
+        .policy-edit-btn:hover {
+            background: #5568d3;
+        }
+
+        /* Data Classification */
+        .classification-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .classification-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s;
+        }
+
+        .classification-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .classification-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .classification-icon {
+            font-size: 32px;
+        }
+
+        .classification-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .classification-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #f3f4f6;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 32px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #1a1a1a;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        /* Alert Banner */
+        .alert-banner {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .alert-text {
+            flex: 1;
+        }
+
+        .alert-action {
+            color: #f59e0b;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Summary Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid #e5e7eb;
+            text-align: center;
+        }
+
+        .stat-card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .stat-card-label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-top">
+            <div class="logo">
+                <span>🔒</span>
+                <span>HackerOne AI Trust Portal</span>
+            </div>
+            <div class="user-info">
+                <div style="text-align: right;">
+                    <div style="font-weight: 600;">Acme Corporation</div>
+                    <div style="font-size: 14px; opacity: 0.9;">Enterprise Plan</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <div class="page-title">
+                <span>⚡</span>
+                <span>Customer Consent & Data Governance</span>
+            </div>
+            <div class="page-subtitle">
+                Manage your data access permissions, monitor usage, and control how your data is processed by HackerOne AI
+            </div>
+        </div>
+
+        <div class="alert-banner">
+            <div class="alert-text">
+                <strong>2 pending data access requests</strong> require your review. 
+                <span class="alert-action" onclick="switchTab('consent')">Review now →</span>
+            </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-value">3</div>
+                <div class="stat-card-label">Active Data Sources</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-value">87%</div>
+                <div class="stat-card-label">Consent Coverage</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-value">2.4 TB</div>
+                <div class="stat-card-label">Data Processed (30d)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-value">2</div>
+                <div class="stat-card-label">Pending Requests</div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="switchTab('overview')">
+                Overview
+            </div>
+            <div class="nav-tab" onclick="switchTab('consent')">
+                Consent Management
+                <span class="nav-tab-badge">2</span>
+            </div>
+            <div class="nav-tab" onclick="switchTab('usage')">
+                Data Usage
+            </div>
+            <div class="nav-tab" onclick="switchTab('policies')">
+                Policies
+            </div>
+            <div class="nav-tab" onclick="switchTab('classification')">
+                Classification
+            </div>
+        </div>
+
+        <!-- Tab: Overview -->
+        <div id="overview" class="tab-content active">
+            <div class="features-grid">
+                <div class="feature-card" onclick="switchTab('consent')">
+                    <div class="feature-icon">🔐</div>
+                    <div class="feature-title">Consent Management</div>
+                    <div class="feature-desc">
+                        Granular opt-in/opt-out controls for different data types and AI use cases. 
+                        Manage permissions at the repository, feature, or use-case level.
+                    </div>
+                    <div class="feature-badges">
+                        <span class="badge audited">Audited</span>
+                        <span class="badge api">API Access</span>
+                    </div>
+                </div>
+
+                <div class="feature-card" onclick="switchTab('usage')">
+                    <div class="feature-icon">👁️</div>
+                    <div class="feature-title">Usage Visibility</div>
+                    <div class="feature-desc">
+                        Real-time dashboard showing all data access and processing activities. 
+                        See exactly how your data is being used by AI models.
+                    </div>
+                    <div class="feature-badges">
+                        <span class="badge real-time">Real-time</span>
+                        <span class="badge api">API Access</span>
+                    </div>
+                </div>
+
+                <div class="feature-card" onclick="switchTab('classification')">
+                    <div class="feature-icon">📋</div>
+                    <div class="feature-title">Data Classification</div>
+                    <div class="feature-desc">
+                        Automatic categorization and tagging of all data types. 
+                        View inventory and understand data lineage.
+                    </div>
+                    <div class="feature-badges">
+                        <span class="badge automated">Automated</span>
+                        <span class="badge audited">Tagged</span>
+                    </div>
+                </div>
+
+                <div class="feature-card" onclick="switchTab('policies')">
+                    <div class="feature-icon">🛡️</div>
+                    <div class="feature-title">Policy Enforcement</div>
+                    <div class="feature-desc">
+                        Automated compliance with retention, deletion, and data residency policies. 
+                        Set rules and monitor enforcement.
+                    </div>
+                    <div class="feature-badges">
+                        <span class="badge compliant">Compliant</span>
+                        <span class="badge automated">Automated</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Consent Management -->
+        <div id="consent" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-title">Data Access Consent</div>
+                </div>
+
+                <div class="consent-category">
+                    <div class="category-header">
+                        <div>
+                            <div class="category-title">Source Code Access</div>
+                            <div class="category-desc">
+                                Allow HackerOne AI to access your source code repositories for vulnerability detection, 
+                                code analysis, and security recommendations.
+                            </div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked onchange="updateConsent('source-code', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="consent-options">
+                        <div class="consent-option">
+                            <div>
+                                <div class="option-label">Vulnerability Detection</div>
+                                <div class="option-desc">Scan code for security issues</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="consent-option">
+                            <div>
+                                <div class="option-label">Code Analysis</div>
+                                <div class="option-desc">Pattern recognition and analysis</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="consent-option">
+                            <div>
+                                <div class="option-label">Aggregated Intelligence</div>
+                                <div class="option-desc">Contribute to shared insights (anonymized)</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="consent-category">
+                    <div class="category-header">
+                        <div>
+                            <div class="category-title">Vulnerability Data</div>
+                            <div class="category-desc">
+                                Share vulnerability findings, CVEs, and risk assessments to enable AI-powered 
+                                prioritization and remediation recommendations.
+                            </div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked onchange="updateConsent('vulnerability', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="consent-options">
+                        <div class="consent-option">
+                            <div>
+                                <div class="option-label">Vulnerability Prioritization</div>
+                                <div class="option-desc">AI-powered risk ranking</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="consent-option">
+                            <div>
+                                <div class="option-label">Remediation Recommendations</div>
+                                <div class="option-desc">AI-suggested fixes</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="consent-category">
+                    <div class="category-header">
+                        <div>
+                            <div class="category-title">Asset Inventory</div>
+                            <div class="category-desc">
+                                Share infrastructure topology and asset metadata to provide context for 
+                                vulnerability impact assessment.
+                            </div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked onchange="updateConsent('assets', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="consent-options">
+                        <div class="consent-option">
+                            <div>
+                                <div class="option-label">Impact Assessment</div>
+                                <div class="option-desc">Context for vulnerability severity</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 32px; padding: 20px; background: #f0f9ff; border-radius: 8px; border-left: 4px solid #3b82f6;">
+                    <div style="font-weight: 600; margin-bottom: 8px; color: #1e40af;">📋 Pending Requests</div>
+                    <div style="font-size: 14px; color: #1e3a8a; margin-bottom: 16px;">
+                        You have 2 pending data access requests that require your approval:
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: white; border-radius: 6px;">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: 4px;">New Repository Access Request</div>
+                                <div style="font-size: 12px; color: #6b7280;">Repository: acme/frontend-app • Requested: 2 hours ago</div>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn btn-primary" style="padding: 8px 16px; font-size: 12px;" onclick="approveRequest(1)">Approve</button>
+                                <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 12px;" onclick="denyRequest(1)">Deny</button>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: white; border-radius: 6px;">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: 4px;">Aggregated Intelligence Opt-in</div>
+                                <div style="font-size: 12px; color: #6b7280;">Enable anonymized data sharing • Requested: 1 day ago</div>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn btn-primary" style="padding: 8px 16px; font-size: 12px;" onclick="approveRequest(2)">Approve</button>
+                                <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 12px;" onclick="denyRequest(2)">Deny</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Data Usage -->
+        <div id="usage" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-title">Data Usage Activity</div>
+                    <div style="font-size: 14px; color: #6b7280;">Last 30 days</div>
+                </div>
+
+                <table class="data-usage-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Data Type</th>
+                            <th>AI Model</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2 hours ago</td>
+                            <td>Source Code</td>
+                            <td>Vulnerability Prioritization v2.3.1</td>
+                            <td>Code analysis for vulnerability detection</td>
+                            <td><span class="status-badge active">Active</span></td>
+                        </tr>
+                        <tr>
+                            <td>5 hours ago</td>
+                            <td>Vulnerability Data</td>
+                            <td>Risk Assessment v1.8.2</td>
+                            <td>Vulnerability prioritization</td>
+                            <td><span class="status-badge active">Active</span></td>
+                        </tr>
+                        <tr>
+                            <td>1 day ago</td>
+                            <td>Asset Inventory</td>
+                            <td>Impact Assessment</td>
+                            <td>Context for vulnerability severity</td>
+                            <td><span class="status-badge active">Active</span></td>
+                        </tr>
+                        <tr>
+                            <td>2 days ago</td>
+                            <td>Source Code</td>
+                            <td>Remediation Recommendation v3.1.0</td>
+                            <td>Code pattern analysis for fixes</td>
+                            <td><span class="status-badge active">Active</span></td>
+                        </tr>
+                        <tr>
+                            <td>3 days ago</td>
+                            <td>Vulnerability Data</td>
+                            <td>Vulnerability Prioritization v2.3.1</td>
+                            <td>Risk scoring and ranking</td>
+                            <td><span class="status-badge active">Active</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="margin-top: 32px; padding: 24px; background: #f9fafb; border-radius: 12px;">
+                    <div style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">Usage Summary</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                        <div>
+                            <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">Total Access Events</div>
+                            <div style="font-size: 24px; font-weight: 700;">142</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">Data Processed</div>
+                            <div style="font-size: 24px; font-weight: 700;">2.4 TB</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">AI Decisions</div>
+                            <div style="font-size: 24px; font-weight: 700;">89</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">Avg Response Time</div>
+                            <div style="font-size: 24px; font-weight: 700;">1.2s</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Policies -->
+        <div id="policies" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-title">Data Governance Policies</div>
+                </div>
+
+                <div class="policy-group">
+                    <div class="policy-item">
+                        <div class="policy-info">
+                            <div class="policy-label">Data Retention Period</div>
+                            <div class="policy-desc">How long your data is retained in HackerOne systems</div>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <div class="policy-value">90 days</div>
+                            <button class="policy-edit-btn" onclick="editPolicy('retention')">Edit</button>
+                        </div>
+                    </div>
+
+                    <div class="policy-item">
+                        <div class="policy-info">
+                            <div class="policy-label">Automatic Deletion</div>
+                            <div class="policy-desc">Automatically delete data after retention period expires</div>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <div class="policy-value">Enabled</div>
+                            <button class="policy-edit-btn" onclick="editPolicy('deletion')">Edit</button>
+                        </div>
+                    </div>
+
+                    <div class="policy-item">
+                        <div class="policy-info">
+                            <div class="policy-label">Data Residency</div>
+                            <div class="policy-desc">Geographic location where your data is stored and processed</div>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <div class="policy-value">US East</div>
+                            <button class="policy-edit-btn" onclick="editPolicy('residency')">Edit</button>
+                        </div>
+                    </div>
+
+                    <div class="policy-item">
+                        <div class="policy-info">
+                            <div class="policy-label">Cross-Border Transfer</div>
+                            <div class="policy-desc">Allow data transfer across geographic regions</div>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <div class="policy-value">Disabled</div>
+                            <button class="policy-edit-btn" onclick="editPolicy('transfer')">Edit</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Classification -->
+        <div id="classification" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-title">Data Classification & Inventory</div>
+                </div>
+
+                <div class="classification-grid">
+                    <div class="classification-card">
+                        <div class="classification-header">
+                            <div class="classification-icon">💻</div>
+                            <div class="classification-title">Source Code</div>
+                        </div>
+                        <div style="font-size: 14px; color: #6b7280; margin-bottom: 16px;">
+                            Proprietary code, algorithms, and business logic from repositories
+                        </div>
+                        <div class="classification-stats">
+                            <div class="stat-item">
+                                <div class="stat-label">Repositories</div>
+                                <div class="stat-value">12</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Volume</div>
+                                <div class="stat-value">1.2 TB</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="classification-card">
+                        <div class="classification-header">
+                            <div class="classification-icon">⚠️</div>
+                            <div class="classification-title">Vulnerability Data</div>
+                        </div>
+                        <div style="font-size: 14px; color: #6b7280; margin-bottom: 16px;">
+                            Security findings, CVEs, and risk assessments
+                        </div>
+                        <div class="classification-stats">
+                            <div class="stat-item">
+                                <div class="stat-label">Findings</div>
+                                <div class="stat-value">856</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Volume</div>
+                                <div class="stat-value">856 GB</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="classification-card">
+                        <div class="classification-header">
+                            <div class="classification-icon">🏗️</div>
+                            <div class="classification-title">Asset Inventory</div>
+                        </div>
+                        <div style="font-size: 14px; color: #6b7280; margin-bottom: 16px;">
+                            Infrastructure topology, servers, and applications
+                        </div>
+                        <div class="classification-stats">
+                            <div class="stat-item">
+                                <div class="stat-label">Assets</div>
+                                <div class="stat-value">342</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Volume</div>
+                                <div class="stat-value">344 GB</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Policy Modal -->
+    <div id="policyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">Edit Policy</div>
+                <div class="modal-close" onclick="closeModal()">×</div>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function updateConsent(type, enabled) {
+            console.log(`Consent ${type} ${enabled ? 'enabled' : 'disabled'}`);
+            // In real implementation, this would make an API call
+            if (!enabled) {
+                alert(`You've disabled ${type} access. This will take effect immediately and may impact AI functionality.`);
+            }
+        }
+
+        function approveRequest(id) {
+            alert(`Request ${id} approved! Changes will take effect within 5 minutes.`);
+            // In real implementation, this would make an API call
+            // Update UI to remove the request
+            event.target.closest('.consent-category').style.display = 'none';
+        }
+
+        function denyRequest(id) {
+            if (confirm('Are you sure you want to deny this request?')) {
+                alert(`Request ${id} denied.`);
+                // In real implementation, this would make an API call
+                event.target.closest('.consent-category').style.display = 'none';
+            }
+        }
+
+        function editPolicy(policyType) {
+            const modal = document.getElementById('policyModal');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+
+            let content = '';
+            switch(policyType) {
+                case 'retention':
+                    title.textContent = 'Edit Data Retention Period';
+                    content = `
+                        <div class="form-group">
+                            <label class="form-label">Retention Period</label>
+                            <select class="form-select" id="retentionValue">
+                                <option value="30">30 days</option>
+                                <option value="60">60 days</option>
+                                <option value="90" selected>90 days</option>
+                                <option value="180">180 days</option>
+                                <option value="365">1 year</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-input" rows="3" placeholder="Optional notes about this policy change"></textarea>
+                        </div>
+                    `;
+                    break;
+                case 'deletion':
+                    title.textContent = 'Edit Automatic Deletion';
+                    content = `
+                        <div class="form-group">
+                            <label class="form-label">Automatic Deletion</label>
+                            <select class="form-select" id="deletionValue">
+                                <option value="enabled" selected>Enabled</option>
+                                <option value="disabled">Disabled</option>
+                            </select>
+                        </div>
+                        <div style="padding: 16px; background: #fef3c7; border-radius: 8px; margin-top: 16px;">
+                            <div style="font-size: 14px; color: #92400e;">
+                                <strong>Note:</strong> When enabled, data will be automatically deleted after the retention period expires. 
+                                This action cannot be undone.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'residency':
+                    title.textContent = 'Edit Data Residency';
+                    content = `
+                        <div class="form-group">
+                            <label class="form-label">Data Residency Region</label>
+                            <select class="form-select" id="residencyValue">
+                                <option value="us-east" selected>US East</option>
+                                <option value="us-west">US West</option>
+                                <option value="eu-west">EU West</option>
+                                <option value="eu-central">EU Central</option>
+                                <option value="ap-southeast">AP Southeast</option>
+                            </select>
+                        </div>
+                        <div style="padding: 16px; background: #dbeafe; border-radius: 8px; margin-top: 16px;">
+                            <div style="font-size: 14px; color: #1e40af;">
+                                <strong>Important:</strong> Changing data residency may require data migration. 
+                                This process can take 24-48 hours to complete.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'transfer':
+                    title.textContent = 'Edit Cross-Border Transfer';
+                    content = `
+                        <div class="form-group">
+                            <label class="form-label">Allow Cross-Border Transfer</label>
+                            <select class="form-select" id="transferValue">
+                                <option value="disabled" selected>Disabled</option>
+                                <option value="enabled">Enabled</option>
+                            </select>
+                        </div>
+                        <div style="padding: 16px; background: #fee2e2; border-radius: 8px; margin-top: 16px;">
+                            <div style="font-size: 14px; color: #991b1b;">
+                                <strong>Warning:</strong> Enabling cross-border transfer may have compliance implications. 
+                                Please consult with your legal team before enabling this option.
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+
+            body.innerHTML = content + `
+                <div class="form-actions">
+                    <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-primary" onclick="savePolicy('${policyType}')">Save Changes</button>
+                </div>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        function savePolicy(policyType) {
+            alert('Policy updated successfully! Changes will take effect within 5 minutes.');
+            closeModal();
+            // In real implementation, this would make an API call
+        }
+
+        function closeModal() {
+            document.getElementById('policyModal').classList.remove('active');
+        }
+
+        // Close modal on outside click
+        document.getElementById('policyModal').addEventListener('click', (e) => {
+            if (e.target.id === 'policyModal') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+

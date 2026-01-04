@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Optimization Workflow - Interactive Diagram</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            color: #1a1a1a;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .workflow-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .workflow-diagram {
+            position: relative;
+            min-height: 800px;
+        }
+
+        .workflow-box {
+            position: absolute;
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            padding: 20px;
+            min-width: 200px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .workflow-box:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            border-color: #5568d3;
+        }
+
+        .workflow-box.active {
+            background: #f0f4ff;
+            border-color: #5568d3;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .box-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .box-description {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .arrow {
+            position: absolute;
+            stroke: #667eea;
+            stroke-width: 3;
+            fill: none;
+            marker-end: url(#arrowhead);
+            transition: all 0.3s;
+        }
+
+        .arrow.active {
+            stroke: #5568d3;
+            stroke-width: 4;
+        }
+
+        .loop-arrow {
+            stroke-dasharray: 5,5;
+        }
+
+        .legend {
+            margin-top: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .legend-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .legend-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .legend-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 3px solid #667eea;
+            background: white;
+        }
+
+        .legend-text {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .info-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            max-width: 300px;
+            display: none;
+        }
+
+        .info-panel.active {
+            display: block;
+        }
+
+        .info-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #667eea;
+        }
+
+        .info-description {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .info-features {
+            list-style: none;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .info-features li {
+            margin-bottom: 6px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .info-features li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        /* Top Row Boxes */
+        .box-sample {
+            top: 50px;
+            left: 50px;
+        }
+
+        .box-end-user {
+            top: 200px;
+            left: 50px;
+        }
+
+        .box-manager-labels {
+            top: 50px;
+            left: 350px;
+        }
+
+        .box-cluster {
+            top: 50px;
+            left: 650px;
+        }
+
+        .box-fix {
+            top: 50px;
+            left: 950px;
+        }
+
+        .box-create-evals {
+            top: 200px;
+            left: 950px;
+        }
+
+        /* Bottom Row Boxes */
+        .box-criteria {
+            top: 500px;
+            left: 50px;
+        }
+
+        .box-compare {
+            top: 500px;
+            left: 500px;
+        }
+
+        .box-label-eval-errors {
+            top: 500px;
+            left: 950px;
+        }
+
+        .box-update-evals {
+            top: 650px;
+            left: 950px;
+        }
+
+        /* Special styling */
+        .box-feedback {
+            border-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .box-feedback:hover {
+            border-color: #d97706;
+        }
+
+        .box-automation {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .box-automation:hover {
+            border-color: #059669;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 Agent Optimization Workflow</h1>
+        <p>Interactive visualization of the feedback-based continuous improvement cycle</p>
+    </div>
+
+    <div class="workflow-container">
+        <svg class="workflow-diagram" width="1300" height="900">
+            <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                    <polygon points="0 0, 10 3, 0 6" fill="#667eea" />
+                </marker>
+            </defs>
+
+            <!-- Top Row Arrows -->
+            <line class="arrow" x1="250" y1="100" x2="350" y2="100" />
+            <line class="arrow" x1="250" y1="250" x2="350" y2="250" />
+            <line class="arrow" x1="550" y1="100" x2="650" y2="100" />
+            <line class="arrow" x1="850" y1="100" x2="950" y2="100" />
+            <line class="arrow" x1="850" y1="250" x2="950" y2="250" />
+            <line class="arrow" x1="750" y1="150" x2="750" y2="200" />
+
+            <!-- Bottom Row Arrows -->
+            <line class="arrow" x1="250" y1="550" x2="500" y2="550" />
+            <line class="arrow" x1="700" y1="550" x2="950" y2="550" />
+            <line class="arrow" x1="1150" y1="550" x2="1150" y2="650" />
+            <line class="arrow loop-arrow" x1="1150" y1="700" x2="1150" y2="800" />
+            <line class="arrow loop-arrow" x1="1150" y1="800" x2="950" y2="800" />
+            <line class="arrow loop-arrow" x1="950" y1="800" x2="950" y2="250" />
+
+            <!-- Connection from Create Evals to Compare -->
+            <line class="arrow" x1="1150" y1="250" x2="1200" y2="250" />
+            <line class="arrow" x1="1200" y1="250" x2="1200" y2="500" />
+            <line class="arrow" x1="1200" y1="500" x2="950" y2="500" />
+        </svg>
+
+        <!-- Top Row - Error Identification and Fixing Loop -->
+        <div class="workflow-box box-sample" onclick="showInfo('sample')">
+            <div class="box-title">📊 Sample Sessions</div>
+            <div class="box-description">Collection of agent interaction data for review</div>
+        </div>
+
+        <div class="workflow-box box-end-user box-feedback" onclick="showInfo('enduser')">
+            <div class="box-title">👤 End User Feedback</div>
+            <div class="box-description">Survey or Thumbs up/down ratings</div>
+        </div>
+
+        <div class="workflow-box box-manager-labels" onclick="showInfo('manager')">
+            <div class="box-title">👨‍💼 Agent Manager Labels Errors</div>
+            <div class="box-description">Expert review and error identification</div>
+        </div>
+
+        <div class="workflow-box box-cluster box-automation" onclick="showInfo('cluster')">
+            <div class="box-title">🔍 Cluster & Count</div>
+            <div class="box-description">Automated grouping of similar errors with frequency analysis</div>
+        </div>
+
+        <div class="workflow-box box-fix" onclick="showInfo('fix')">
+            <div class="box-title">🔧 Fix Issues</div>
+            <div class="box-description">Update prompts, data, or agent logic</div>
+        </div>
+
+        <div class="workflow-box box-create-evals" onclick="showInfo('create-evals')">
+            <div class="box-title">📝 Create Evals</div>
+            <div class="box-description">Develop evaluation criteria based on error patterns</div>
+        </div>
+
+        <!-- Bottom Row - Evaluation Refinement Loop -->
+        <div class="workflow-box box-criteria" onclick="showInfo('criteria')">
+            <div class="box-title">🔄 Criteria Evolves</div>
+            <div class="box-description">Evaluation standards adapt over time</div>
+        </div>
+
+        <div class="workflow-box box-compare box-automation" onclick="showInfo('compare')">
+            <div class="box-title">⚖️ Compare Evals against Sessions</div>
+            <div class="box-description">Automated evaluation of sessions using criteria</div>
+        </div>
+
+        <div class="workflow-box box-label-eval-errors" onclick="showInfo('label-eval')">
+            <div class="box-title">🏷️ Label Errors of Evals</div>
+            <div class="box-description">Identify discrepancies between evaluations and actual performance</div>
+        </div>
+
+        <div class="workflow-box box-update-evals" onclick="showInfo('update-evals')">
+            <div class="box-title">✨ Update Evals</div>
+            <div class="box-description">Refine evaluation criteria based on identified gaps</div>
+        </div>
+    </div>
+
+    <div class="info-panel" id="infoPanel">
+        <button class="close-btn" onclick="hideInfo()">×</button>
+        <div class="info-title" id="infoTitle"></div>
+        <div class="info-description" id="infoDescription"></div>
+        <ul class="info-features" id="infoFeatures"></ul>
+    </div>
+
+    <div class="legend">
+        <div class="legend-title">Workflow Components</div>
+        <div class="legend-items">
+            <div class="legend-item">
+                <div class="legend-color" style="border-color: #667eea;"></div>
+                <div class="legend-text">Core Process Steps</div>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="border-color: #f59e0b; background: #fffbeb;"></div>
+                <div class="legend-text">Feedback Input Sources</div>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="border-color: #10b981; background: #f0fdf4;"></div>
+                <div class="legend-text">Automated Processes</div>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="border: 3px dashed #667eea; background: white;"></div>
+                <div class="legend-text">Feedback Loops</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const infoData = {
+            sample: {
+                title: "📊 Sample Sessions",
+                description: "Intelligently selected agent interaction sessions for review and analysis.",
+                features: [
+                    "Random sampling for baseline coverage",
+                    "Targeted sampling based on error signals",
+                    "Stratified sampling across agent types",
+                    "Volume-based sampling for high-impact sessions"
+                ]
+            },
+            enduser: {
+                title: "👤 End User Feedback",
+                description: "Direct feedback from end users about their agent interaction experience.",
+                features: [
+                    "Post-interaction surveys",
+                    "Thumbs up/down ratings",
+                    "Detailed feedback forms",
+                    "Satisfaction scores"
+                ]
+            },
+            manager: {
+                title: "👨‍💼 Agent Manager Labels Errors",
+                description: "Expert review and classification of errors in agent sessions.",
+                features: [
+                    "Session replay with full context",
+                    "Error type classification",
+                    "Severity assessment",
+                    "Root cause tagging"
+                ]
+            },
+            cluster: {
+                title: "🔍 Cluster & Count",
+                description: "Automated analysis that groups similar errors and calculates frequency.",
+                features: [
+                    "Semantic similarity analysis",
+                    "Error pattern recognition",
+                    "Frequency calculation",
+                    "Impact scoring"
+                ]
+            },
+            fix: {
+                title: "🔧 Fix Issues",
+                description: "Systematic resolution of identified errors through prompt, data, or configuration updates.",
+                features: [
+                    "Fix queue prioritization",
+                    "Prompt update workflows",
+                    "Data correction processes",
+                    "Fix validation and testing"
+                ]
+            },
+            'create-evals': {
+                title: "📝 Create Evals",
+                description: "Development of evaluation criteria based on identified error patterns.",
+                features: [
+                    "Evaluation template library",
+                    "Criteria definition interface",
+                    "Test case generation",
+                    "Evaluation versioning"
+                ]
+            },
+            criteria: {
+                title: "🔄 Criteria Evolves",
+                description: "Continuous adaptation of evaluation standards based on learnings.",
+                features: [
+                    "Dynamic criteria updates",
+                    "Learning from discrepancies",
+                    "Adaptation to new error patterns",
+                    "Version control"
+                ]
+            },
+            compare: {
+                title: "⚖️ Compare Evals against Sessions",
+                description: "Automated evaluation of sessions using defined criteria.",
+                features: [
+                    "Batch session evaluation",
+                    "Criteria matching algorithms",
+                    "Discrepancy detection",
+                    "Performance scoring"
+                ]
+            },
+            'label-eval': {
+                title: "🏷️ Label Errors of Evals",
+                description: "Identification of errors in evaluation criteria themselves.",
+                features: [
+                    "False positive/negative detection",
+                    "Criteria gap identification",
+                    "Bias detection",
+                    "Coverage analysis"
+                ]
+            },
+            'update-evals': {
+                title: "✨ Update Evals",
+                description: "Refinement of evaluation criteria based on identified gaps and errors.",
+                features: [
+                    "Criteria editing interface",
+                    "Version control",
+                    "A/B testing of criteria",
+                    "Rollback capabilities"
+                ]
+            }
+        };
+
+        function showInfo(boxId) {
+            const data = infoData[boxId];
+            if (!data) return;
+
+            document.getElementById('infoTitle').textContent = data.title;
+            document.getElementById('infoDescription').textContent = data.description;
+            
+            const featuresList = document.getElementById('infoFeatures');
+            featuresList.innerHTML = '';
+            data.features.forEach(feature => {
+                const li = document.createElement('li');
+                li.textContent = feature;
+                featuresList.appendChild(li);
+            });
+
+            document.getElementById('infoPanel').classList.add('active');
+
+            // Highlight the clicked box
+            document.querySelectorAll('.workflow-box').forEach(box => {
+                box.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        function hideInfo() {
+            document.getElementById('infoPanel').classList.remove('active');
+            document.querySelectorAll('.workflow-box').forEach(box => {
+                box.classList.remove('active');
+            });
+        }
+
+        // Close panel when clicking outside
+        document.addEventListener('click', function(event) {
+            const panel = document.getElementById('infoPanel');
+            if (!panel.contains(event.target) && !event.target.closest('.workflow-box')) {
+                hideInfo();
+            }
+        });
+    </script>
+</body>
+</html>
+

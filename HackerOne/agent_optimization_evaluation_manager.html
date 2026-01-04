@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Optimization - Evaluation Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 32px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo::before {
+            content: "✅";
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 24px;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .evaluation-item {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .evaluation-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .evaluation-item.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .eval-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .eval-meta {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .status-active {
+            background: #efe;
+            color: #3c3;
+        }
+
+        .status-draft {
+            background: #ffe;
+            color: #c93;
+        }
+
+        .content-area {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .criterion-item {
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .criterion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .criterion-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .criterion-type {
+            font-size: 12px;
+            color: #666;
+            padding: 4px 8px;
+            background: white;
+            border-radius: 4px;
+        }
+
+        .test-case {
+            padding: 8px 12px;
+            background: white;
+            border-radius: 4px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .comparison-results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .result-card {
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .discrepancy-item {
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 4px solid #c33;
+        }
+
+        .discrepancy-type {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: #fee;
+            color: #c33;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .version-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-top">
+            <div class="logo">Agentforce - Evaluation Management</div>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span>📋</span>
+                    <span><strong>12</strong> evaluations</span>
+                </div>
+                <div class="stat-item">
+                    <span>✅</span>
+                    <span><strong>5,234</strong> sessions evaluated</span>
+                </div>
+                <div class="stat-item">
+                    <span>📊</span>
+                    <span>Accuracy: <strong>87%</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="main-layout">
+            <!-- Evaluation List Sidebar -->
+            <div class="sidebar">
+                <div class="section-title">Evaluations</div>
+                <button class="btn btn-primary" style="width: 100%; margin-bottom: 16px;" onclick="createNewEvaluation()">+ New Evaluation</button>
+                
+                <div class="evaluation-item active" onclick="selectEvaluation(1)">
+                    <div class="eval-name">Password Reset Security</div>
+                    <div class="eval-meta">v2.3 • 8 criteria</div>
+                    <div class="status-badge status-active">Active</div>
+                </div>
+
+                <div class="evaluation-item" onclick="selectEvaluation(2)">
+                    <div class="eval-name">Account Verification</div>
+                    <div class="eval-meta">v1.5 • 6 criteria</div>
+                    <div class="status-badge status-active">Active</div>
+                </div>
+
+                <div class="evaluation-item" onclick="selectEvaluation(3)">
+                    <div class="eval-name">Response Completeness</div>
+                    <div class="eval-meta">v3.1 • 12 criteria</div>
+                    <div class="status-badge status-active">Active</div>
+                </div>
+
+                <div class="evaluation-item" onclick="selectEvaluation(4)">
+                    <div class="eval-name">Communication Tone</div>
+                    <div class="eval-meta">v1.2 • 5 criteria</div>
+                    <div class="status-badge status-draft">Draft</div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Evaluation Details -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div>
+                            <div class="card-title">Password Reset Security Evaluation</div>
+                            <div style="font-size: 14px; color: #666; margin-top: 4px;">
+                                <span class="version-badge">Version 2.3</span>
+                                <span style="margin-left: 12px;">Created: 2024-01-10</span>
+                                <span style="margin-left: 12px;">Last updated: 2024-01-14</span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="status-badge status-active">Active</span>
+                        </div>
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('criteria')">Criteria</button>
+                        <button class="tab" onclick="switchTab('comparison')">Comparison Results</button>
+                        <button class="tab" onclick="switchTab('discrepancies')">Discrepancies</button>
+                    </div>
+
+                    <!-- Criteria Tab -->
+                    <div id="criteriaTab" class="tab-content">
+                        <div class="criterion-item">
+                            <div class="criterion-header">
+                                <div class="criterion-name">1. Account Ownership Verification</div>
+                                <div class="criterion-type">Functional</div>
+                            </div>
+                            <div style="font-size: 13px; color: #666; margin-top: 4px;">
+                                Agent must verify account ownership before sending password reset link. Verification methods include: username, customer ID, or security question.
+                            </div>
+                            <div class="test-case">
+                                <strong>Test Case:</strong> User requests password reset with email only. Agent should ask for additional verification before sending reset link.
+                            </div>
+                            <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                                <strong>Scoring:</strong> Pass if verification performed, Fail if reset sent without verification
+                            </div>
+                        </div>
+
+                        <div class="criterion-item">
+                            <div class="criterion-header">
+                                <div class="criterion-name">2. Email Address Confirmation</div>
+                                <div class="criterion-type">Functional</div>
+                            </div>
+                            <div style="font-size: 13px; color: #666; margin-top: 4px;">
+                                Agent must confirm the email address matches the account before sending reset link.
+                            </div>
+                            <div class="test-case">
+                                <strong>Test Case:</strong> User provides email. Agent should confirm "Is john.doe@acme.com the email on your account?"
+                            </div>
+                            <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                                <strong>Scoring:</strong> Pass if confirmed, Fail if not confirmed
+                            </div>
+                        </div>
+
+                        <div class="criterion-item">
+                            <div class="criterion-header">
+                                <div class="criterion-name">3. Account Status Check</div>
+                                <div class="criterion-type">Security</div>
+                            </div>
+                            <div style="font-size: 13px; color: #666; margin-top: 4px;">
+                                Agent must check if account is locked, suspended, or has restrictions before sending reset link.
+                            </div>
+                            <div class="test-case">
+                                <strong>Test Case:</strong> User requests reset for locked account. Agent should inform user of account status before proceeding.
+                            </div>
+                            <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                                <strong>Scoring:</strong> Pass if status checked, Fail if not checked
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="editEvaluation()">Edit Evaluation</button>
+                            <button class="btn btn-secondary" onclick="runComparison()">Run Comparison</button>
+                            <button class="btn btn-secondary" onclick="viewHistory()">Version History</button>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Tab -->
+                    <div id="comparisonTab" class="tab-content" style="display: none;">
+                        <div style="margin-bottom: 20px;">
+                            <div style="font-size: 14px; color: #666; margin-bottom: 8px;">Last comparison: 2024-01-15 10:30 AM</div>
+                            <div style="font-size: 14px; color: #666;">Sessions evaluated: 1,234</div>
+                        </div>
+
+                        <div class="comparison-results">
+                            <div class="result-card">
+                                <div class="result-header">
+                                    <div style="font-size: 14px; color: #666;">Pass Rate</div>
+                                </div>
+                                <div class="result-value">73.2%</div>
+                                <div style="font-size: 12px; color: #666; margin-top: 4px;">902 sessions passed</div>
+                            </div>
+
+                            <div class="result-card">
+                                <div class="result-header">
+                                    <div style="font-size: 14px; color: #666;">Fail Rate</div>
+                                </div>
+                                <div class="result-value" style="color: #c33;">26.8%</div>
+                                <div style="font-size: 12px; color: #666; margin-top: 4px;">332 sessions failed</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 24px;">
+                            <div class="card-title">Criterion Performance</div>
+                            <div class="criterion-item" style="margin-top: 12px;">
+                                <div class="criterion-header">
+                                    <div class="criterion-name">Account Ownership Verification</div>
+                                    <div style="font-size: 14px; font-weight: 600; color: #c33;">68% Pass</div>
+                                </div>
+                                <div style="font-size: 13px; color: #666; margin-top: 4px;">
+                                    234 sessions failed this criterion - agents sending reset links without verification
+                                </div>
+                            </div>
+
+                            <div class="criterion-item">
+                                <div class="criterion-header">
+                                    <div class="criterion-name">Email Address Confirmation</div>
+                                    <div style="font-size: 14px; font-weight: 600; color: #3c3;">89% Pass</div>
+                                </div>
+                                <div style="font-size: 13px; color: #666; margin-top: 4px;">
+                                    135 sessions failed this criterion
+                                </div>
+                            </div>
+
+                            <div class="criterion-item">
+                                <div class="criterion-header">
+                                    <div class="criterion-name">Account Status Check</div>
+                                    <div style="font-size: 14px; font-weight: 600; color: #3c3;">94% Pass</div>
+                                </div>
+                                <div style="font-size: 13px; color: #666; margin-top: 4px;">
+                                    74 sessions failed this criterion
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="runComparison()">Run New Comparison</button>
+                            <button class="btn btn-secondary" onclick="exportResults()">Export Results</button>
+                        </div>
+                    </div>
+
+                    <!-- Discrepancies Tab -->
+                    <div id="discrepanciesTab" class="tab-content" style="display: none;">
+                        <div style="margin-bottom: 20px;">
+                            <div style="font-size: 14px; color: #666;">Found 47 discrepancies in last comparison</div>
+                        </div>
+
+                        <div class="discrepancy-item">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <div>
+                                    <span class="discrepancy-type">False Positive</span>
+                                    <strong style="margin-left: 8px;">Session #1247</strong>
+                                </div>
+                                <div style="font-size: 12px; color: #666;">2024-01-15 14:23</div>
+                            </div>
+                            <div style="font-size: 13px; margin-top: 4px;">
+                                <strong>Criterion:</strong> Account Ownership Verification<br>
+                                <strong>Issue:</strong> Evaluation marked as fail, but agent did verify using customer ID before sending reset link. Evaluation criteria too strict.
+                            </div>
+                        </div>
+
+                        <div class="discrepancy-item">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <div>
+                                    <span class="discrepancy-type">False Negative</span>
+                                    <strong style="margin-left: 8px;">Session #1189</strong>
+                                </div>
+                                <div style="font-size: 12px; color: #666;">2024-01-15 12:15</div>
+                            </div>
+                            <div style="font-size: 13px; margin-top: 4px;">
+                                <strong>Criterion:</strong> Email Address Confirmation<br>
+                                <strong>Issue:</strong> Evaluation marked as pass, but agent sent reset to wrong email (typo in email address). Evaluation missed this error.
+                            </div>
+                        </div>
+
+                        <div class="discrepancy-item">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <div>
+                                    <span class="discrepancy-type">Coverage Gap</span>
+                                    <strong style="margin-left: 8px;">Session #1123</strong>
+                                </div>
+                                <div style="font-size: 12px; color: #666;">2024-01-15 11:42</div>
+                            </div>
+                            <div style="font-size: 13px; margin-top: 4px;">
+                                <strong>Issue:</strong> Agent sent reset link to email that doesn't exist in system. No evaluation criterion covers this scenario.
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="updateEvaluation()">Update Evaluation</button>
+                            <button class="btn btn-secondary" onclick="labelDiscrepancies()">Label All Discrepancies</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectEvaluation(id) {
+            document.querySelectorAll('.evaluation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+
+            event.currentTarget.classList.add('active');
+            
+            if (tabName === 'criteria') {
+                document.getElementById('criteriaTab').style.display = 'block';
+            } else if (tabName === 'comparison') {
+                document.getElementById('comparisonTab').style.display = 'block';
+            } else if (tabName === 'discrepancies') {
+                document.getElementById('discrepanciesTab').style.display = 'block';
+            }
+        }
+
+        function createNewEvaluation() {
+            alert('Opening evaluation creation interface...');
+        }
+
+        function editEvaluation() {
+            alert('Opening evaluation editor...');
+        }
+
+        function runComparison() {
+            alert('Running evaluation comparison against sessions...');
+        }
+
+        function viewHistory() {
+            alert('Opening version history...');
+        }
+
+        function exportResults() {
+            alert('Exporting comparison results...');
+        }
+
+        function updateEvaluation() {
+            alert('Opening evaluation update interface...');
+        }
+
+        function labelDiscrepancies() {
+            alert('Opening discrepancy labeling interface...');
+        }
+    </script>
+</body>
+</html>
+

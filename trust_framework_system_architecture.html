@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HackerOne AI Trust Framework - High-Level System Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #1a1a1a;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 24px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 18px;
+            color: #6b7280;
+        }
+
+        .architecture-container {
+            position: relative;
+            padding: 40px 0;
+        }
+
+        /* High-Level Zones */
+        .zone {
+            position: relative;
+            margin-bottom: 60px;
+            border-radius: 16px;
+            padding: 40px;
+            border: 4px solid;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .zone:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+        }
+
+        .zone.customer {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            border-color: #6366f1;
+        }
+
+        .zone.governance {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-color: #f59e0b;
+        }
+
+        .zone.platform {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-color: #3b82f6;
+        }
+
+        .zone.output {
+            background: linear-gradient(135deg, #f5f3ff 0%, #e9d5ff 100%);
+            border-color: #8b5cf6;
+        }
+
+        .zone-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .zone-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .zone-icon {
+            font-size: 48px;
+        }
+
+        .zone-description {
+            font-size: 18px;
+            color: #6b7280;
+            line-height: 1.8;
+            margin-bottom: 32px;
+            max-width: 800px;
+        }
+
+        /* Capabilities Grid */
+        .capabilities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .capability-card {
+            background: white;
+            border-radius: 12px;
+            padding: 28px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .capability-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .capability-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .capability-icon {
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+
+        .capability-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+        }
+
+        .capability-desc {
+            font-size: 15px;
+            color: #6b7280;
+            line-height: 1.7;
+        }
+
+        /* Flow Arrows */
+        .flow-connector {
+            text-align: center;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .flow-arrow {
+            font-size: 64px;
+            color: #667eea;
+            display: block;
+            animation: pulse 2s infinite;
+            margin-bottom: 12px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+            50% { opacity: 0.7; transform: translateY(10px) scale(1.1); }
+        }
+
+        .flow-label {
+            font-size: 14px;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: white;
+            padding: 8px 24px;
+            border-radius: 20px;
+            display: inline-block;
+            border: 2px solid #e5e7eb;
+        }
+
+        /* Security Boundary */
+        .security-boundary {
+            border: 4px dashed #ef4444;
+            border-radius: 16px;
+            padding: 32px;
+            margin: 32px 0;
+            background: rgba(254, 226, 226, 0.2);
+            position: relative;
+        }
+
+        .boundary-label {
+            position: absolute;
+            top: -14px;
+            left: 32px;
+            background: #ef4444;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* Metrics Summary */
+        .metrics-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 32px;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+        }
+
+        .metric-item {
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        /* Pillar Badges */
+        .pillar-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .pillar-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            padding: 24px;
+            background: #f9fafb;
+            border-radius: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 2px solid;
+        }
+
+        .legend-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .capabilities-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .zone-title {
+                font-size: 24px;
+            }
+        }
+
+        .highlight-box {
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 24px;
+        }
+
+        .highlight-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .highlight-text {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>HackerOne AI Trust Framework</h1>
+            <p>High-Level System Architecture - Trust-Enabled AI Platform</p>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #6366f1; border-color: #6366f1;"></div>
+                <span class="legend-label">Customer Environment</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f59e0b; border-color: #f59e0b;"></div>
+                <span class="legend-label">Governance & Control</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3b82f6; border-color: #3b82f6;"></div>
+                <span class="legend-label">AI Processing Platform</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #8b5cf6; border-color: #8b5cf6;"></div>
+                <span class="legend-label">Trust Portal & Outputs</span>
+            </div>
+        </div>
+
+        <div class="architecture-container">
+            <!-- Zone 1: Customer Environment -->
+            <div class="zone customer">
+                <div class="zone-header">
+                    <div>
+                        <div class="zone-title">
+                            <span class="zone-icon">🏢</span>
+                            <span>Customer Environment</span>
+                        </div>
+                        <div class="zone-description">
+                            Customer data sources including source code repositories, vulnerability data, and asset inventories. 
+                            All data remains under customer control with encryption in transit.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="capabilities-grid">
+                    <div class="capability-card">
+                        <div class="capability-icon">💻</div>
+                        <div class="capability-title">Source Code</div>
+                        <div class="capability-desc">
+                            Proprietary code and business logic from customer repositories
+                        </div>
+                    </div>
+
+                    <div class="capability-card">
+                        <div class="capability-icon">⚠️</div>
+                        <div class="capability-title">Vulnerability Data</div>
+                        <div class="capability-desc">
+                            Security findings, CVEs, and risk assessments from security tools
+                        </div>
+                    </div>
+
+                    <div class="capability-card">
+                        <div class="capability-icon">🏗️</div>
+                        <div class="capability-title">Asset Inventories</div>
+                        <div class="capability-desc">
+                            Infrastructure topology, servers, applications, and dependencies
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metrics-summary">
+                    <div class="metric-item">
+                        <div class="metric-label">Data Sources</div>
+                        <div class="metric-value">3 Types</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Encryption</div>
+                        <div class="metric-value">TLS 1.3</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Customer Control</div>
+                        <div class="metric-value">✓ Full</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flow Connector -->
+            <div class="flow-connector">
+                <div class="flow-arrow">↓</div>
+                <div class="flow-label">Encrypted Data Transfer with Customer Consent</div>
+            </div>
+
+            <!-- Zone 2: Governance & Control -->
+            <div class="zone governance">
+                <div class="zone-header">
+                    <div>
+                        <div class="zone-title">
+                            <span class="zone-icon">⚡</span>
+                            <span>Governance & Control Layer</span>
+                        </div>
+                        <div class="zone-description">
+                            Central control point where customers maintain complete sovereignty over their data. 
+                            Granular consent management, real-time visibility, and automated policy enforcement.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="capabilities-grid">
+                    <div class="capability-card">
+                        <div class="capability-icon">🔐</div>
+                        <div class="capability-title">Consent Management</div>
+                        <div class="capability-desc">
+                            Granular opt-in/opt-out controls for data types and use cases
+                        </div>
+                        <div class="pillar-badges">
+                            <span class="pillar-badge">Pillar 1</span>
+                        </div>
+                    </div>
+
+                    <div class="capability-card">
+                        <div class="capability-icon">👁️</div>
+                        <div class="capability-title">Usage Visibility</div>
+                        <div class="capability-desc">
+                            Real-time dashboard showing all data access and processing activities
+                        </div>
+                        <div class="pillar-badges">
+                            <span class="pillar-badge">Pillar 1</span>
+                        </div>
+                    </div>
+
+                    <div class="capability-card">
+                        <div class="capability-icon">📋</div>
+                        <div class="capability-title">Policy Enforcement</div>
+                        <div class="capability-desc">
+                            Automated compliance with retention, deletion, and data residency policies
+                        </div>
+                        <div class="pillar-badges">
+                            <span class="pillar-badge">Pillar 4</span>
+                        </div>
+                    </div>
+
+                    <div class="capability-card">
+                        <div class="capability-icon">📊</div>
+                        <div class="capability-title">Audit Logging</div>
+                        <div class="capability-desc">
+                            Complete audit trail of all data access and governance decisions
+                        </div>
+                        <div class="pillar-badges">
+                            <span class="pillar-badge">Pillar 1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flow Connector -->
+            <div class="flow-connector">
+                <div class="flow-arrow">↓</div>
+                <div class="flow-label">Approved Data to Secure AI Platform</div>
+            </div>
+
+            <!-- Zone 3: AI Processing Platform -->
+            <div class="zone platform">
+                <div class="security-boundary">
+                    <div class="boundary-label">SECURE AI PROCESSING ENVIRONMENT</div>
+                    
+                    <div class="zone-header">
+                        <div>
+                            <div class="zone-title">
+                                <span class="zone-icon">🔒</span>
+                                <span>AI Processing Platform</span>
+                            </div>
+                            <div class="zone-description">
+                                Secure, encrypted environment where AI models process customer data with complete transparency. 
+                                All processing includes explainability, data provenance tracking, and bias detection.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="capabilities-grid">
+                        <div class="capability-card">
+                            <div class="capability-icon">🔒</div>
+                            <div class="capability-title">Encrypted Processing</div>
+                            <div class="capability-desc">
+                                AES-256 encryption at rest, TLS 1.3 in transit, zero-trust access controls
+                            </div>
+                            <div class="pillar-badges">
+                                <span class="pillar-badge">Pillar 3</span>
+                            </div>
+                        </div>
+
+                        <div class="capability-card">
+                            <div class="capability-icon">🤖</div>
+                            <div class="capability-title">AI Model Processing</div>
+                            <div class="capability-desc">
+                                Vulnerability prioritization, risk assessment, and remediation recommendations
+                            </div>
+                            <div class="pillar-badges">
+                                <span class="pillar-badge">Pillar 2</span>
+                            </div>
+                        </div>
+
+                        <div class="capability-card">
+                            <div class="capability-icon">🔍</div>
+                            <div class="capability-title">Explainability Engine</div>
+                            <div class="capability-desc">
+                                Real-time decision transparency with rationale, confidence scores, and data attribution
+                            </div>
+                            <div class="pillar-badges">
+                                <span class="pillar-badge">Pillar 2</span>
+                            </div>
+                        </div>
+
+                        <div class="capability-card">
+                            <div class="capability-icon">🔗</div>
+                            <div class="capability-title">Data Provenance</div>
+                            <div class="capability-desc">
+                                Complete lineage tracking from source data to AI decisions
+                            </div>
+                            <div class="pillar-badges">
+                                <span class="pillar-badge">Pillar 2</span>
+                            </div>
+                        </div>
+
+                        <div class="capability-card">
+                            <div class="capability-icon">⚖️</div>
+                            <div class="capability-title">Bias Detection</div>
+                            <div class="capability-desc">
+                                Continuous fairness monitoring and bias mitigation
+                            </div>
+                            <div class="pillar-badges">
+                                <span class="pillar-badge">Pillar 2</span>
+                            </div>
+                        </div>
+
+                        <div class="capability-card">
+                            <div class="capability-icon">📝</div>
+                            <div class="capability-title">Audit Logging</div>
+                            <div class="capability-desc">
+                                Immutable audit trails of all AI processing activities
+                            </div>
+                            <div class="pillar-badges">
+                                <span class="pillar-badge">Pillar 3</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="highlight-box">
+                        <div class="highlight-title">🔐 Security Isolation</div>
+                        <div class="highlight-text">
+                            Production environment is completely isolated from test/sandbox environments. 
+                            Researchers access only synthetic test data - no customer data access. 
+                            Network isolation and separate authentication enforce strict boundaries.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flow Connector -->
+            <div class="flow-connector">
+                <div class="flow-arrow">↓</div>
+                <div class="flow-label">Transparent Results with Full Explainability</div>
+            </div>
+
+            <!-- Zone 4: Trust Portal & Outputs -->
+            <div class="zone output">
+                <div class="zone-header">
+                    <div>
+                        <div class="zone-title">
+                            <span class="zone-icon">📊</span>
+                            <span>Trust Portal & Customer Outputs</span>
+                        </div>
+                        <div class="zone-description">
+                            Customer-facing portal providing real-time trust metrics, AI decision transparency, 
+                            data usage visibility, and compliance status. All outputs include complete explainability.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="capabilities-grid">
+                    <div class="capability-card">
+                        <div class="capability-icon">📈</div>
+                        <div class="capability-title">Trust Dashboard</div>
+                        <div class="capability-desc">
+                            Real-time Customer Trust Score, AI transparency metrics, and system status
+                        </div>
+                        <div class="pillar-badges">
+                            <span class="pillar-badge">Pillar 5</span>
+                        </div>
+                    </div>
+
+                    <div class="capability-card">
+                        <div class="capability-icon">💡</div>
+                        <div class="capability-title">Explainability UI</div>
+                        <div class="capability-desc">
+                            Interactive exploration of AI decisions with rationale, confidence, and data sources
+                        </div>
+                        <div class="pillar-badges">
+                            <span class="pillar-badge">Pillar 2</span>
+                        </div>
+                    </div>
+
+                    <div class="capability-card">
+                        <div class="capability-icon">👁️</div>
+                        <div class="capability-title">Data Usage Visibility</div>
+                        <div class="capability-desc">
+                            Complete visibility into how customer data is accessed and used by AI models
+                        </div>
+                        <div class="pillar-badges">
+                            <span class="pillar-badge">Pillar 1</span>
+                        </div>
+                    </div>
+
+                    <div class="capability-card">
+                        <div class="capability-icon">✅</div>
+                        <div class="capability-title">Compliance Dashboard</div>
+                        <div class="capability-desc">
+                            Regulatory alignment status (SOC 2, ISO 27001, ISO 42001, GDPR, CCPA)
+                        </div>
+                        <div class="pillar-badges">
+                            <span class="pillar-badge">Pillar 4</span>
+                        </div>
+                    </div>
+
+                    <div class="capability-card">
+                        <div class="capability-icon">📋</div>
+                        <div class="capability-title">AI Decisions Table</div>
+                        <div class="capability-desc">
+                            Recent AI decisions with explanations, confidence scores, and review status
+                        </div>
+                        <div class="pillar-badges">
+                            <span class="pillar-badge">Pillar 2</span>
+                        </div>
+                    </div>
+
+                    <div class="capability-card">
+                        <div class="capability-icon">📊</div>
+                        <div class="capability-title">Trust Metrics</div>
+                        <div class="capability-desc">
+                            Quarterly Customer Trust Score surveys and continuous trust indicators
+                        </div>
+                        <div class="pillar-badges">
+                            <span class="pillar-badge">Pillar 5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metrics-summary">
+                    <div class="metric-item">
+                        <div class="metric-label">Customer Trust Score</div>
+                        <div class="metric-value">87/100</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">AI Transparency</div>
+                        <div class="metric-value">99.2%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Data Governance</div>
+                        <div class="metric-value">✓ Active</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Security Status</div>
+                        <div class="metric-value">✓ Operational</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supporting Systems Summary -->
+            <div style="margin-top: 60px; padding: 32px; background: #f9fafb; border-radius: 16px; border: 2px solid #e5e7eb;">
+                <div style="font-size: 24px; font-weight: 700; margin-bottom: 24px; text-align: center;">
+                    🔧 Supporting Trust Infrastructure
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="font-size: 32px; margin-bottom: 12px;">🏆</div>
+                        <div style="font-weight: 600; margin-bottom: 8px;">Certifications</div>
+                        <div style="font-size: 14px; color: #6b7280;">SOC 2, ISO 27001, ISO 42001</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="font-size: 32px; margin-bottom: 12px;">📄</div>
+                        <div style="font-weight: 600; margin-bottom: 8px;">Legal Framework</div>
+                        <div style="font-size: 14px; color: #6b7280;">AI-specific contracts, DPAs</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="font-size: 32px; margin-bottom: 12px;">💬</div>
+                        <div style="font-weight: 600; margin-bottom: 8px;">Feedback Systems</div>
+                        <div style="font-size: 14px; color: #6b7280;">CAB engagement, surveys</div>
+                    </div>
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="font-size: 32px; margin-bottom: 12px;">🚨</div>
+                        <div style="font-weight: 600; margin-bottom: 8px;">Incident Response</div>
+                        <div style="font-size: 14px; color: #6b7280;">Security event handling</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

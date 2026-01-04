@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HackerOne AI Trust Framework - System Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1a1a1a;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .container {
+            max-width: 2400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 24px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 18px;
+            color: #6b7280;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid #e5e7eb;
+        }
+
+        /* System Architecture Container */
+        .system-container {
+            position: relative;
+            min-height: 1400px;
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            border-radius: 12px;
+            padding: 40px;
+            overflow: visible;
+        }
+
+        /* Zones */
+        .zone {
+            position: relative;
+            margin-bottom: 40px;
+            border-radius: 12px;
+            padding: 24px;
+            border: 3px solid;
+            transition: all 0.3s;
+        }
+
+        .zone:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .zone.customer {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            border-color: #6366f1;
+        }
+
+        .zone.governance {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-color: #f59e0b;
+        }
+
+        .zone.production {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-color: #3b82f6;
+        }
+
+        .zone.test {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border-color: #10b981;
+        }
+
+        .zone.output {
+            background: linear-gradient(135deg, #f5f3ff 0%, #e9d5ff 100%);
+            border-color: #8b5cf6;
+        }
+
+        .zone-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .zone-title::before {
+            font-size: 28px;
+        }
+
+        .zone.customer .zone-title::before { content: "🏢"; }
+        .zone.governance .zone-title::before { content: "⚡"; }
+        .zone.production .zone-title::before { content: "🔒"; }
+        .zone.test .zone-title::before { content: "🧪"; }
+        .zone.output .zone-title::before { content: "📊"; }
+
+        /* Component Cards */
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .component-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .component-card:hover {
+            border-color: #667eea;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .component-card.pillar-1 { border-left: 4px solid #6366f1; }
+        .component-card.pillar-2 { border-left: 4px solid #8b5cf6; }
+        .component-card.pillar-3 { border-left: 4px solid #3b82f6; }
+        .component-card.pillar-4 { border-left: 4px solid #10b981; }
+        .component-card.pillar-5 { border-left: 4px solid #f59e0b; }
+
+        .component-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .component-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .component-desc {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .component-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge.encrypted { background: #dbeafe; color: #1e40af; }
+        .badge.audited { background: #d1fae5; color: #059669; }
+        .badge.real-time { background: #fef3c7; color: #d97706; }
+        .badge.api { background: #e0e7ff; color: #4338ca; }
+
+        /* Flow Arrows */
+        .flow-arrow {
+            text-align: center;
+            margin: 24px 0;
+            position: relative;
+        }
+
+        .flow-arrow::before {
+            content: "↓";
+            font-size: 32px;
+            color: #667eea;
+            display: block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: translateY(0); }
+            50% { opacity: 0.6; transform: translateY(8px); }
+        }
+
+        .flow-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Connection Lines */
+        .connection-line {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .connection-line.data-flow {
+            stroke: #3b82f6;
+            stroke-width: 3;
+            stroke-dasharray: 5,5;
+            fill: none;
+        }
+
+        .connection-line.control-flow {
+            stroke: #f59e0b;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        .connection-line.trust-flow {
+            stroke: #10b981;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        /* Security Boundary */
+        .security-boundary {
+            border: 4px dashed #ef4444;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+            background: rgba(254, 226, 226, 0.3);
+        }
+
+        .boundary-label {
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #ef4444;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* Details Panel */
+        .details-panel {
+            position: fixed;
+            right: -450px;
+            top: 0;
+            width: 420px;
+            height: 100vh;
+            background: white;
+            box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+            padding: 32px;
+            overflow-y: auto;
+            transition: right 0.3s;
+            z-index: 1000;
+        }
+
+        .details-panel.open {
+            right: 0;
+        }
+
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .details-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .detail-item {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .component-grid {
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            }
+        }
+
+        .metric-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .metric-box {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>HackerOne AI Trust Framework</h1>
+            <p>Comprehensive System Architecture - Data Flow, Control Flow, and Component Integration</p>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3b82f6;"></div>
+                <span>Data Flow</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f59e0b;"></div>
+                <span>Control Flow</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #10b981;"></div>
+                <span>Trust Metrics Flow</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ef4444; border-style: dashed;"></div>
+                <span>Security Boundary</span>
+            </div>
+        </div>
+
+        <div class="system-container">
+            <!-- Zone 1: Customer Environment -->
+            <div class="zone customer" id="customerZone">
+                <div class="zone-title">CUSTOMER ENVIRONMENT</div>
+                
+                <div class="component-grid">
+                    <div class="component-card pillar-1" onclick="showDetails('customer-source-code')">
+                        <div class="component-icon">💻</div>
+                        <div class="component-title">Source Code Repositories</div>
+                        <div class="component-desc">Proprietary code, algorithms, business logic</div>
+                        <div class="component-badges">
+                            <span class="badge encrypted">Encrypted</span>
+                            <span class="badge">Git/SVN</span>
+                        </div>
+                    </div>
+
+                    <div class="component-card pillar-1" onclick="showDetails('customer-vulnerabilities')">
+                        <div class="component-icon">⚠️</div>
+                        <div class="component-title">Vulnerability Data</div>
+                        <div class="component-desc">Security findings, CVEs, risk assessments</div>
+                        <div class="component-badges">
+                            <span class="badge encrypted">Encrypted</span>
+                            <span class="badge">SAST/DAST</span>
+                        </div>
+                    </div>
+
+                    <div class="component-card pillar-1" onclick="showDetails('customer-assets')">
+                        <div class="component-icon">🏗️</div>
+                        <div class="component-title">Asset Inventories</div>
+                        <div class="component-desc">Infrastructure topology, servers, apps</div>
+                        <div class="component-badges">
+                            <span class="badge encrypted">Encrypted</span>
+                            <span class="badge">CMDB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-display">
+                    <div class="metric-box">
+                        <div class="metric-label">Data Sources</div>
+                        <div class="metric-value">3 Types</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Avg Volume</div>
+                        <div class="metric-value">2.4 TB/mo</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Encryption</div>
+                        <div class="metric-value">✓ TLS 1.3</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flow: Customer to Governance -->
+            <div class="flow-arrow">
+                <div class="flow-label">Data Transfer with Customer Consent (Encrypted)</div>
+            </div>
+
+            <!-- Zone 2: Governance & Control -->
+            <div class="zone governance" id="governanceZone">
+                <div class="zone-title">CUSTOMER CONSENT & DATA GOVERNANCE</div>
+                
+                <div class="component-grid">
+                    <div class="component-card pillar-1" onclick="showDetails('governance-dashboard')">
+                        <div class="component-icon">⚡</div>
+                        <div class="component-title">Governance Dashboard</div>
+                        <div class="component-desc">Real-time data usage visibility and control</div>
+                        <div class="component-badges">
+                            <span class="badge real-time">Real-time</span>
+                            <span class="badge api">API Access</span>
+                        </div>
+                    </div>
+
+                    <div class="component-card pillar-1" onclick="showDetails('consent-management')">
+                        <div class="component-icon">🔐</div>
+                        <div class="component-title">Consent Management</div>
+                        <div class="component-desc">Granular opt-in/opt-out controls</div>
+                        <div class="component-badges">
+                            <span class="badge audited">Audited</span>
+                        </div>
+                    </div>
+
+                    <div class="component-card pillar-1" onclick="showDetails('data-classification')">
+                        <div class="component-icon">📋</div>
+                        <div class="component-title">Data Classification</div>
+                        <div class="component-desc">Automatic categorization and tagging</div>
+                        <div class="component-badges">
+                            <span class="badge">Automated</span>
+                        </div>
+                    </div>
+
+                    <div class="component-card pillar-4" onclick="showDetails('policy-enforcement')">
+                        <div class="component-icon">🛡️</div>
+                        <div class="component-title">Policy Enforcement</div>
+                        <div class="component-desc">Automated compliance and retention</div>
+                        <div class="component-badges">
+                            <span class="badge audited">Compliant</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flow: Governance to Production -->
+            <div class="flow-arrow">
+                <div class="flow-label">Approved Data to Production (Encrypted Pipeline)</div>
+            </div>
+
+            <!-- Zone 3: Production Environment (AI Processing) -->
+            <div class="zone production" id="productionZone">
+                <div class="security-boundary">
+                    <div class="boundary-label">PRODUCTION ENVIRONMENT - CUSTOMER DATA ONLY</div>
+                    
+                    <div class="zone-title">AI PROCESSING PLATFORM</div>
+                    
+                    <!-- Layer 1: Data Storage -->
+                    <div class="component-grid" style="margin-top: 20px;">
+                        <div class="component-card pillar-1" onclick="showDetails('encrypted-storage')">
+                            <div class="component-icon">🔒</div>
+                            <div class="component-title">Encrypted Storage</div>
+                            <div class="component-desc">AES-256 at rest, TLS 1.3 in transit</div>
+                            <div class="component-badges">
+                                <span class="badge encrypted">AES-256</span>
+                                <span class="badge audited">SOC 2</span>
+                            </div>
+                        </div>
+
+                        <div class="component-card pillar-3" onclick="showDetails('access-control')">
+                            <div class="component-icon">🔑</div>
+                            <div class="component-title">Zero-Trust Access Control</div>
+                            <div class="component-desc">RBAC, MFA, service account auth</div>
+                            <div class="component-badges">
+                                <span class="badge encrypted">Zero-Trust</span>
+                                <span class="badge audited">ISO 27001</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layer 2: AI Processing -->
+                    <div class="flow-arrow" style="margin: 20px 0;">
+                        <div class="flow-label" style="font-size: 10px;">↓</div>
+                    </div>
+
+                    <div class="component-grid">
+                        <div class="component-card pillar-2" onclick="showDetails('ai-models')">
+                            <div class="component-icon">🤖</div>
+                            <div class="component-title">AI Models (Service Accounts)</div>
+                            <div class="component-desc">Programmatic API access to customer data</div>
+                            <div class="component-badges">
+                                <span class="badge api">API Access</span>
+                                <span class="badge">v2.3.1</span>
+                            </div>
+                        </div>
+
+                        <div class="component-card pillar-2" onclick="showDetails('explainability-engine')">
+                            <div class="component-icon">🔍</div>
+                            <div class="component-title">Explainability Engine</div>
+                            <div class="component-desc">Real-time decision transparency</div>
+                            <div class="component-badges">
+                                <span class="badge real-time">Real-time</span>
+                                <span class="badge">99.2% Coverage</span>
+                            </div>
+                        </div>
+
+                        <div class="component-card pillar-2" onclick="showDetails('data-provenance')">
+                            <div class="component-icon">🔗</div>
+                            <div class="component-title">Data Provenance Tracker</div>
+                            <div class="component-desc">Complete data lineage mapping</div>
+                            <div class="component-badges">
+                                <span class="badge audited">Full Lineage</span>
+                            </div>
+                        </div>
+
+                        <div class="component-card pillar-2" onclick="showDetails('bias-detection')">
+                            <div class="component-icon">⚖️</div>
+                            <div class="component-title">Bias Detection</div>
+                            <div class="component-desc">Continuous fairness monitoring</div>
+                            <div class="component-badges">
+                                <span class="badge">0.1% Bias</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layer 3: Processing Output -->
+                    <div class="flow-arrow" style="margin: 20px 0;">
+                        <div class="flow-label" style="font-size: 10px;">↓</div>
+                    </div>
+
+                    <div class="component-grid">
+                        <div class="component-card pillar-2" onclick="showDetails('decision-output')">
+                            <div class="component-icon">📤</div>
+                            <div class="component-title">Transparent Output Generator</div>
+                            <div class="component-desc">Decisions with full explainability</div>
+                            <div class="component-badges">
+                                <span class="badge real-time">Real-time</span>
+                                <span class="badge">87% Confidence</span>
+                            </div>
+                        </div>
+
+                        <div class="component-card pillar-3" onclick="showDetails('audit-logger')">
+                            <div class="component-icon">📝</div>
+                            <div class="component-title">Audit Logger</div>
+                            <div class="component-desc">Immutable audit trails</div>
+                            <div class="component-badges">
+                                <span class="badge audited">Immutable</span>
+                                <span class="badge">Full History</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flow: Production to Test Environment Boundary -->
+            <div class="flow-arrow">
+                <div class="flow-label">❌ NO DATA FLOW - Complete Isolation</div>
+            </div>
+
+            <!-- Zone 4: Test Environment (Researchers) -->
+            <div class="zone test" id="testZone">
+                <div class="security-boundary">
+                    <div class="boundary-label">TEST/SANDBOX ENVIRONMENT - NO CUSTOMER DATA</div>
+                    
+                    <div class="zone-title">RESEARCHER VALIDATION ENVIRONMENT</div>
+                    
+                    <div class="component-grid" style="margin-top: 20px;">
+                        <div class="component-card pillar-5" onclick="showDetails('synthetic-data')">
+                            <div class="component-icon">🧪</div>
+                            <div class="component-title">Synthetic Test Data</div>
+                            <div class="component-desc">Realistic datasets, no customer data</div>
+                            <div class="component-badges">
+                                <span class="badge">Synthetic</span>
+                                <span class="badge">Anonymized</span>
+                            </div>
+                        </div>
+
+                        <div class="component-card pillar-5" onclick="showDetails('researcher-access')">
+                            <div class="component-icon">👥</div>
+                            <div class="component-title">Researcher Access Portal</div>
+                            <div class="component-desc">Separate authentication, test environment</div>
+                            <div class="component-badges">
+                                <span class="badge">Isolated</span>
+                                <span class="badge api">Test API</span>
+                            </div>
+                        </div>
+
+                        <div class="component-card pillar-5" onclick="showDetails('security-testing')">
+                            <div class="component-icon">🔬</div>
+                            <div class="component-title">Security Testing Tools</div>
+                            <div class="component-desc">Bug bounty, adversarial testing</div>
+                            <div class="component-badges">
+                                <span class="badge">Bug Bounty</span>
+                                <span class="badge audited">Validated</span>
+                            </div>
+                        </div>
+
+                        <div class="component-card pillar-2" onclick="showDetails('transparency-validation')">
+                            <div class="component-icon">✅</div>
+                            <div class="component-title">Transparency Validation</div>
+                            <div class="component-desc">Independent explainability verification</div>
+                            <div class="component-badges">
+                                <span class="badge audited">Verified</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; padding: 16px; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border: 2px dashed #ef4444;">
+                        <div style="font-weight: 700; color: #dc2626; margin-bottom: 8px;">🚫 Strict Security Boundary</div>
+                        <div style="font-size: 14px; color: #7f1d1d;">
+                            Researchers CANNOT access production environment or customer data.
+                            Network isolation, separate authentication, and technical controls enforce this boundary.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flow: Results to Customer -->
+            <div class="flow-arrow">
+                <div class="flow-label">Transparent Results with Full Explainability (Encrypted Return)</div>
+            </div>
+
+            <!-- Zone 5: Customer Output & Trust Dashboard -->
+            <div class="zone output" id="outputZone">
+                <div class="zone-title">CUSTOMER TRUST PORTAL & OUTPUTS</div>
+                
+                <div class="component-grid">
+                    <div class="component-card pillar-5" onclick="showDetails('trust-dashboard')">
+                        <div class="component-icon">📊</div>
+                        <div class="component-title">Trust Dashboard</div>
+                        <div class="component-desc">Real-time trust metrics and visibility</div>
+                        <div class="component-badges">
+                            <span class="badge real-time">Real-time</span>
+                            <span class="badge">CTS: 87/100</span>
+                        </div>
+                    </div>
+
+                    <div class="component-card pillar-5" onclick="showDetails('trust-metrics')">
+                        <div class="component-icon">📈</div>
+                        <div class="component-title">Trust Metrics Engine</div>
+                        <div class="component-desc">Daily indicators, quarterly CTS</div>
+                        <div class="component-badges">
+                            <span class="badge real-time">Daily</span>
+                            <span class="badge">Quarterly CTS</span>
+                        </div>
+                    </div>
+
+                    <div class="component-card pillar-2" onclick="showDetails('explainability-ui')">
+                        <div class="component-icon">💡</div>
+                        <div class="component-title">Explainability UI</div>
+                        <div class="component-desc">Interactive AI decision exploration</div>
+                        <div class="component-badges">
+                            <span class="badge real-time">Interactive</span>
+                        </div>
+                    </div>
+
+                    <div class="component-card pillar-1" onclick="showDetails('data-usage-visibility')">
+                        <div class="component-icon">👁️</div>
+                        <div class="component-title">Data Usage Visibility</div>
+                        <div class="component-desc">See all AI model data access</div>
+                        <div class="component-badges">
+                            <span class="badge real-time">Real-time</span>
+                            <span class="badge audited">Logged</span>
+                        </div>
+                    </div>
+
+                    <div class="component-card pillar-4" onclick="showDetails('compliance-status')">
+                        <div class="component-icon">✅</div>
+                        <div class="component-title">Compliance Dashboard</div>
+                        <div class="component-desc">Regulatory alignment status</div>
+                        <div class="component-badges">
+                            <span class="badge audited">SOC 2</span>
+                            <span class="badge audited">ISO 27001</span>
+                        </div>
+                    </div>
+
+                    <div class="component-card pillar-2" onclick="showDetails('ai-decisions-table')">
+                        <div class="component-icon">📋</div>
+                        <div class="component-title">AI Decisions Table</div>
+                        <div class="component-desc">Recent decisions with explanations</div>
+                        <div class="component-badges">
+                            <span class="badge real-time">Updated</span>
+                            <span class="badge">99.2% Explained</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-display" style="margin-top: 24px;">
+                    <div class="metric-box">
+                        <div class="metric-label">Customer Trust Score</div>
+                        <div class="metric-value">87/100</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">AI Transparency</div>
+                        <div class="metric-value">99.2%</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Data Governance</div>
+                        <div class="metric-value">✓ Active</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Security Status</div>
+                        <div class="metric-value">✓ Operational</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supporting Systems -->
+            <div style="margin-top: 40px; padding: 24px; background: #f9fafb; border-radius: 12px; border: 2px solid #e5e7eb;">
+                <div style="font-size: 20px; font-weight: 700; margin-bottom: 16px;">🔧 Supporting Systems</div>
+                <div class="component-grid">
+                    <div class="component-card pillar-4" onclick="showDetails('certification-system')">
+                        <div class="component-icon">🏆</div>
+                        <div class="component-title">Certification System</div>
+                        <div class="component-desc">SOC 2, ISO 27001, ISO 42001</div>
+                    </div>
+                    <div class="component-card pillar-4" onclick="showDetails('contract-framework')">
+                        <div class="component-icon">📄</div>
+                        <div class="component-title">Contract Framework</div>
+                        <div class="component-desc">AI-specific terms, DPAs</div>
+                    </div>
+                    <div class="component-card pillar-5" onclick="showDetails('feedback-system')">
+                        <div class="component-icon">💬</div>
+                        <div class="component-title">Feedback System</div>
+                        <div class="component-desc">CAB surveys, customer feedback</div>
+                    </div>
+                    <div class="component-card pillar-3" onclick="showDetails('incident-response')">
+                        <div class="component-icon">🚨</div>
+                        <div class="component-title">Incident Response</div>
+                        <div class="component-desc">Security event handling</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Panel -->
+    <div class="details-panel" id="detailsPanel">
+        <div class="details-header">
+            <div class="details-title" id="detailsTitle">Component Details</div>
+            <div class="close-btn" onclick="closeDetails()">×</div>
+        </div>
+        <div id="detailsContent"></div>
+    </div>
+
+    <script>
+        const detailsData = {
+            'customer-source-code': {
+                title: 'Source Code Repositories',
+                items: [
+                    { label: 'Type', value: 'Customer-owned code repositories' },
+                    { label: 'Formats', value: 'Git, SVN, Mercurial' },
+                    { label: 'Sensitivity', value: 'Critical - Proprietary IP' },
+                    { label: 'Access Method', value: 'Customer-granted API access' },
+                    { label: 'Encryption', value: 'TLS 1.3 in transit, AES-256 at rest' },
+                    { label: 'Framework Pillar', value: 'Pillar 1: Data Governance' }
+                ]
+            },
+            'governance-dashboard': {
+                title: 'Governance Dashboard',
+                items: [
+                    { label: 'Purpose', value: 'Customer control point for all data access' },
+                    { label: 'Features', value: 'Consent management, usage visibility, policy enforcement' },
+                    { label: 'Access', value: 'Customer portal, API endpoints' },
+                    { label: 'Real-time', value: 'Yes - instant visibility and control' },
+                    { label: 'Framework Pillar', value: 'Pillar 1: Data Governance' }
+                ]
+            },
+            'ai-models': {
+                title: 'AI Models (Service Accounts)',
+                items: [
+                    { label: 'Access Type', value: 'Programmatic API access only' },
+                    { label: 'Authentication', value: 'Service accounts, not human users' },
+                    { label: 'Data Access', value: 'Customer data with explicit consent' },
+                    { label: 'Isolation', value: 'Separate from researcher access' },
+                    { label: 'Models', value: 'Vulnerability prioritization, risk assessment, remediation' },
+                    { label: 'Framework Pillar', value: 'Pillar 2: AI Transparency' }
+                ]
+            },
+            'trust-dashboard': {
+                title: 'Trust Dashboard',
+                items: [
+                    { label: 'Primary Metrics', value: 'Customer Trust Score, AI Transparency, Data Governance Status' },
+                    { label: 'Update Frequency', value: 'Real-time operational metrics, Quarterly CTS surveys' },
+                    { label: 'Features', value: 'Trust score, decisions table, data usage visibility, compliance status' },
+                    { label: 'Access', value: 'Customer portal, role-based access' },
+                    { label: 'Framework Pillar', value: 'Pillar 5: Continuous Trust Validation' }
+                ]
+            },
+            'synthetic-data': {
+                title: 'Synthetic Test Data',
+                items: [
+                    { label: 'Purpose', value: 'Enable researcher testing without customer data access' },
+                    { label: 'Content', value: 'Realistic synthetic datasets, anonymized patterns' },
+                    { label: 'Security', value: 'No customer data included' },
+                    { label: 'Functionality', value: 'Mirrors production for testing purposes' },
+                    { label: 'Framework Pillar', value: 'Pillar 3: Security & Resilience' }
+                ]
+            },
+            'researcher-access': {
+                title: 'Researcher Access Portal',
+                items: [
+                    { label: 'Environment', value: 'Test/sandbox only - completely isolated' },
+                    { label: 'Authentication', value: 'Separate from production access' },
+                    { label: 'Data Access', value: 'Synthetic/anonymized test data only' },
+                    { label: 'Boundary', value: 'Network isolation prevents production access' },
+                    { label: 'Framework Pillar', value: 'Pillar 3: Security & Resilience' }
+                ]
+            }
+        };
+
+        function showDetails(key) {
+            const data = detailsData[key];
+            if (!data) {
+                // Default message for components without detailed data
+                document.getElementById('detailsTitle').textContent = 'Component Information';
+                document.getElementById('detailsContent').innerHTML = `
+                    <div class="detail-item">
+                        <div class="detail-label">Component</div>
+                        <div class="detail-value">${key.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Status</div>
+                        <div class="detail-value">Active in production environment</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Note</div>
+                        <div class="detail-value">Click on components in the Customer Environment, Governance, or Production zones for detailed information.</div>
+                    </div>
+                `;
+                document.getElementById('detailsPanel').classList.add('open');
+                return;
+            }
+
+            document.getElementById('detailsTitle').textContent = data.title;
+            const content = document.getElementById('detailsContent');
+            content.innerHTML = '';
+
+            data.items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'detail-item';
+                div.innerHTML = `
+                    <div class="detail-label">${item.label}</div>
+                    <div class="detail-value">${item.value}</div>
+                `;
+                content.appendChild(div);
+            });
+
+            document.getElementById('detailsPanel').classList.add('open');
+        }
+
+        function closeDetails() {
+            document.getElementById('detailsPanel').classList.remove('open');
+        }
+
+        // Close panel on outside click
+        document.getElementById('detailsPanel').addEventListener('click', (e) => {
+            if (e.target.id === 'detailsPanel') {
+                closeDetails();
+            }
+        });
+
+        // Add hover effects for zones
+        document.querySelectorAll('.zone').forEach(zone => {
+            zone.addEventListener('mouseenter', function() {
+                this.style.boxShadow = '0 12px 32px rgba(0,0,0,0.15)';
+            });
+            zone.addEventListener('mouseleave', function() {
+                this.style.boxShadow = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Cloud - Space Tourism CRM</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🚀</span>
+                <span class="logo-text">Space Cloud</span>
+            </div>
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-menu">
+                <li><a href="#dashboard" class="nav-link active" data-view="dashboard">Dashboard</a></li>
+                <li><a href="#astronaut-record" class="nav-link" data-view="astronaut-record">Astronaut Records</a></li>
+                <li><a href="#clearance-tracker" class="nav-link" data-view="clearance-tracker">Clearance Tracker</a></li>
+                <li><a href="#sales-pipeline" class="nav-link" data-view="sales-pipeline">Sales Pipeline</a></li>
+                <li><a href="#flight-manifest" class="nav-link" data-view="flight-manifest">Flight Manifest</a></li>
+                <li><a href="#itinerary" class="nav-link" data-view="itinerary">Itineraries</a></li>
+                <li><a href="#waitlist" class="nav-link" data-view="waitlist">Waitlist</a></li>
+                <li><a href="#client-portal" class="nav-link" data-view="client-portal">Client Portal</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="main-content">
+        <!-- Dashboard View -->
+        <section id="dashboard" class="view active">
+            <div class="page-header">
+                <h1>Dashboard</h1>
+                <p class="subtitle">Welcome back, Dr. Eva Rostova</p>
+            </div>
+
+            <!-- Statistics Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍🚀</div>
+                    <div class="stat-content">
+                        <h3>Active Astronauts</h3>
+                        <p class="stat-value" id="stat-astronauts">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <h3>Cleared for Flight</h3>
+                        <p class="stat-value" id="stat-cleared">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-content">
+                        <h3>Pending Clearances</h3>
+                        <p class="stat-value" id="stat-pending">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-content">
+                        <h3>Pipeline Value</h3>
+                        <p class="stat-value" id="stat-pipeline">$0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights Panel -->
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h2>🤖 Agentforce Clearance Watchdog</h2>
+                        <span class="ai-badge">AI Active</span>
+                    </div>
+                    <div class="watchdog-alerts" id="watchdog-alerts">
+                        <!-- Alerts will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h2>🤖 Agentforce Journey Synthesizer</h2>
+                        <span class="ai-badge">Daily Briefing</span>
+                    </div>
+                    <div class="synthesizer-briefing" id="synthesizer-briefing">
+                        <!-- Daily briefing will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Access Cards -->
+            <div class="quick-access">
+                <h2>Quick Access</h2>
+                <div class="quick-access-grid">
+                    <a href="#clearance-tracker" class="quick-card" data-view="clearance-tracker">
+                        <div class="quick-icon">📊</div>
+                        <h3>Review Clearances</h3>
+                        <p>Manage safety certifications</p>
+                    </a>
+                    <a href="#astronaut-record" class="quick-card" data-view="astronaut-record">
+                        <div class="quick-icon">👨‍🚀</div>
+                        <h3>View Astronaut Records</h3>
+                        <p>360-degree customer view</p>
+                    </a>
+                    <a href="#sales-pipeline" class="quick-card" data-view="sales-pipeline">
+                        <div class="quick-icon">💼</div>
+                        <h3>Sales Pipeline</h3>
+                        <p>Manage bookings and prospects</p>
+                    </a>
+                    <a href="#flight-manifest" class="quick-card" data-view="flight-manifest">
+                        <div class="quick-icon">✈️</div>
+                        <h3>Flight Manifest</h3>
+                        <p>Manage flight bookings</p>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Compliance Reminders -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h2>⏰ Automated Compliance Reminders</h2>
+                </div>
+                <div class="reminders-list" id="reminders-list">
+                    <!-- Reminders will be populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Astronaut Record View -->
+        <section id="astronaut-record" class="view">
+            <div class="page-header">
+                <h1>Astronaut Records</h1>
+                <button class="btn-primary" id="add-astronaut-btn">+ Add New Astronaut</button>
+            </div>
+
+            <div class="astronaut-list" id="astronaut-list">
+                <!-- Astronaut cards will be populated by JavaScript -->
+            </div>
+
+            <!-- Astronaut Detail Modal -->
+            <div class="modal" id="astronaut-detail-modal">
+                <div class="modal-content">
+                    <span class="modal-close">&times;</span>
+                    <div id="astronaut-detail-content">
+                        <!-- Detail view will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clearance Tracker View -->
+        <section id="clearance-tracker" class="view">
+            <div class="page-header">
+                <h1>Clearance Tracker</h1>
+                <button class="btn-primary" id="generate-certificate-btn">Generate Fit for Flight Certificate</button>
+            </div>
+
+            <div class="clearance-filters">
+                <select id="clearance-filter" class="filter-select">
+                    <option value="all">All Clearances</option>
+                    <option value="pending">Pending</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="complete">Complete</option>
+                    <option value="overdue">Overdue</option>
+                </select>
+            </div>
+
+            <div class="clearance-list" id="clearance-list">
+                <!-- Clearance workflows will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Sales Pipeline View -->
+        <section id="sales-pipeline" class="view">
+            <div class="page-header">
+                <h1>Sales Pipeline</h1>
+                <button class="btn-primary" id="add-prospect-btn">+ Add Prospect</button>
+            </div>
+
+            <div class="pipeline-metrics">
+                <div class="metric-card">
+                    <h3>Total Pipeline Value</h3>
+                    <p class="metric-value" id="pipeline-value">$0</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Conversion Rate</h3>
+                    <p class="metric-value" id="conversion-rate">0%</p>
+                </div>
+            </div>
+
+            <div class="pipeline-board" id="pipeline-board">
+                <!-- Pipeline stages will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Flight Manifest View -->
+        <section id="flight-manifest" class="view">
+            <div class="page-header">
+                <h1>Flight Manifest Management</h1>
+                <button class="btn-primary" id="add-flight-btn">+ Add New Flight</button>
+            </div>
+
+            <div class="flight-list" id="flight-list">
+                <!-- Flight manifests will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Journey Itinerary View -->
+        <section id="itinerary" class="view">
+            <div class="page-header">
+                <h1>Journey Itinerary Builder</h1>
+                <button class="btn-primary" id="create-itinerary-btn">+ Create Itinerary</button>
+            </div>
+
+            <div class="itinerary-selector">
+                <label for="astronaut-selector">Select Astronaut:</label>
+                <select id="astronaut-selector" class="filter-select">
+                    <option value="">-- Select Astronaut --</option>
+                </select>
+            </div>
+
+            <div class="itinerary-container" id="itinerary-container">
+                <!-- Itinerary will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Waitlist View -->
+        <section id="waitlist" class="view">
+            <div class="page-header">
+                <h1>Waitlist & Interest Tracker</h1>
+                <button class="btn-primary" id="add-waitlist-btn">+ Add to Waitlist</button>
+            </div>
+
+            <div class="waitlist-filters">
+                <select id="waitlist-filter" class="filter-select">
+                    <option value="all">All Prospects</option>
+                    <option value="q1">Q1 2024</option>
+                    <option value="q2">Q2 2024</option>
+                    <option value="q3">Q3 2024</option>
+                    <option value="q4">Q4 2024</option>
+                </select>
+                <input type="text" id="waitlist-search" class="search-input" placeholder="Search waitlist...">
+            </div>
+
+            <div class="waitlist-table-container">
+                <table class="waitlist-table" id="waitlist-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Preferred Flight Window</th>
+                            <th>Interest Level</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="waitlist-tbody">
+                        <!-- Waitlist entries will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Client Portal View -->
+        <section id="client-portal" class="view">
+            <div class="page-header">
+                <h1>Secure Client Portal</h1>
+            </div>
+
+            <div class="portal-login" id="portal-login">
+                <div class="login-card">
+                    <h2>Astronaut Portal Login</h2>
+                    <form id="portal-login-form">
+                        <div class="form-group">
+                            <label for="portal-email">Email</label>
+                            <input type="email" id="portal-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="portal-password">Password</label>
+                            <input type="password" id="portal-password" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Login</button>
+                    </form>
+                    <p class="demo-note">Demo: Use any email to simulate login</p>
+                </div>
+            </div>
+
+            <div class="portal-content" id="portal-content" style="display: none;">
+                <div class="portal-welcome">
+                    <h2>Welcome to Your Journey Portal</h2>
+                    <p id="portal-customer-name">Loading...</p>
+                </div>
+
+                <div class="portal-sections">
+                    <div class="portal-section">
+                        <h3>Your Journey Timeline</h3>
+                        <div class="portal-timeline" id="portal-timeline">
+                            <!-- Timeline will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="portal-section">
+                        <h3>Clearance Status</h3>
+                        <div class="portal-clearance" id="portal-clearance">
+                            <!-- Clearance status will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="portal-section">
+                        <h3>Document Upload</h3>
+                        <div class="portal-upload">
+                            <input type="file" id="document-upload" multiple>
+                            <button class="btn-secondary" id="upload-btn">Upload Documents</button>
+                            <div id="uploaded-documents"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Audit Trail Generator Modal -->
+    <div class="modal" id="audit-modal">
+        <div class="modal-content audit-modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>Compliance & Safety Audit Report</h2>
+            <div id="audit-report-content">
+                <!-- Audit report will be populated by JavaScript -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn-primary" id="export-pdf-btn">Export PDF</button>
+                <button class="btn-secondary" id="close-audit-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="payment-modal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>Secure Payment</h2>
+            <form id="payment-form">
+                <div class="form-group">
+                    <label for="payment-type">Payment Type</label>
+                    <select id="payment-type" required>
+                        <option value="deposit">Deposit</option>
+                        <option value="final">Final Payment</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="payment-amount">Amount</label>
+                    <input type="number" id="payment-amount" required min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="payment-method">Payment Method</label>
+                    <select id="payment-method" required>
+                        <option value="wire">Wire Transfer</option>
+                        <option value="ach">ACH Transfer</option>
+                        <option value="crypto">Cryptocurrency</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="payment-notes">Notes</label>
+                    <textarea id="payment-notes" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Process Payment</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

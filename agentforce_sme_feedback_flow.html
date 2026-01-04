@@ -1,0 +1,2868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentforce - SME Feedback Flow (Testing Center & Observability)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/@salesforce-ux/design-system/2.24.0/styles/salesforce-lightning-design-system.min.css">
+    <style>
+        :root {
+            --slds-color-brand: #0176D3;
+            --slds-color-brand-dark: #014486;
+            --slds-color-text-default: #080707;
+            --slds-color-text-weak: #706E6B;
+            --slds-color-background: #F3F3F3;
+            --slds-color-background-alt: #FFFFFF;
+            --slds-color-success: #2E844A;
+            --slds-color-error: #C23934;
+            --slds-color-warning: #FE9339;
+            --slds-spacing-medium: 1rem;
+            --slds-spacing-large: 1.5rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: var(--slds-color-text-default);
+            background: var(--slds-color-background);
+        }
+
+        .header {
+            background: var(--slds-color-brand);
+            color: white;
+            padding: var(--slds-spacing-medium) var(--slds-spacing-large);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.07);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .main-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-tab {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: var(--slds-color-brand);
+            font-weight: 600;
+        }
+
+        .workflow-section {
+            display: none;
+        }
+
+        .workflow-section.active {
+            display: block;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: var(--slds-spacing-large);
+        }
+
+        .page-header {
+            margin-bottom: var(--slds-spacing-large);
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: var(--slds-spacing-medium);
+        }
+
+        .page-description {
+            color: var(--slds-color-text-weak);
+            margin-bottom: var(--slds-spacing-large);
+        }
+
+        .card {
+            background: var(--slds-color-background-alt);
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.16);
+            margin-bottom: var(--slds-spacing-large);
+        }
+
+        .card-header {
+            padding: var(--slds-spacing-medium) var(--slds-spacing-large);
+            border-bottom: 1px solid #DDDBDA;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* SME Flow Diagram Styles */
+        .sme-flow-container {
+            background: var(--slds-color-background-alt);
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            padding: var(--slds-spacing-large);
+            margin-bottom: var(--slds-spacing-large);
+            position: relative;
+            min-height: 700px;
+        }
+
+        .sme-flow-section {
+            border: 2px dashed #DDDBDA;
+            border-radius: 8px;
+            padding: var(--slds-spacing-large);
+            margin: var(--slds-spacing-large);
+            background: rgba(255, 255, 255, 0.7);
+            position: relative;
+        }
+
+        .sme-flow-section-label {
+            position: absolute;
+            top: -16px;
+            left: 20px;
+            background: var(--slds-color-warning);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        .sme-flow-box {
+            background: #7B1FA2;
+            color: white;
+            padding: var(--slds-spacing-medium) var(--slds-spacing-large);
+            border-radius: 4px;
+            margin: var(--slds-spacing-medium) 0;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .sme-flow-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .sme-flow-box.testing {
+            background: #2E844A;
+        }
+
+        .sme-flow-box.observability {
+            background: #FE9339;
+        }
+
+        .sme-flow-box.sme-label {
+            background: #7B1FA2;
+        }
+
+        .sme-flow-box.clustering {
+            background: #7B1FA2;
+        }
+
+        .sme-flow-box.fix {
+            background: #2E844A;
+        }
+
+        .sme-flow-box.evals {
+            background: #0176D3;
+        }
+
+        .sme-flow-box.test-iterate {
+            background: #2E844A;
+        }
+
+        .sme-flow-arrow {
+            color: var(--slds-color-brand);
+            font-size: 1.5rem;
+            margin: var(--slds-spacing-medium) 0;
+            text-align: center;
+        }
+
+        .sme-flow-arrow.vertical {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sme-flow-chevron {
+            color: var(--slds-color-brand);
+            font-size: 1.5rem;
+            margin: 0 var(--slds-spacing-small);
+        }
+
+        .sme-flow-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--slds-spacing-large);
+            margin: var(--slds-spacing-large) 0;
+        }
+
+        .sme-flow-single {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sme-flow-parallel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--slds-spacing-large);
+            margin: var(--slds-spacing-large) 0;
+        }
+
+        .sme-flow-horizontal {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--slds-spacing-medium);
+        }
+
+        .sme-flow-feedback {
+            position: relative;
+            margin-top: var(--slds-spacing-large);
+            padding: var(--slds-spacing-medium);
+        }
+
+        .sme-flow-feedback-arrow {
+            position: absolute;
+            top: -80px;
+            right: 15%;
+            width: 300px;
+            height: 120px;
+            border: 3px solid var(--slds-color-success);
+            border-top: none;
+            border-right: none;
+            border-radius: 0 0 0 150px;
+            z-index: 1;
+        }
+
+        .sme-flow-feedback-arrow::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: -3px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid var(--slds-color-success);
+            border-top: 7px solid transparent;
+            border-bottom: 7px solid transparent;
+        }
+
+        .sme-flow-feedback-label {
+            position: absolute;
+            top: -40px;
+            right: 25%;
+            background: var(--slds-color-success);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: var(--slds-spacing-large);
+            margin-bottom: var(--slds-spacing-large);
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--slds-color-background-alt);
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            padding: var(--slds-spacing-medium);
+            min-width: 150px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--slds-color-text-weak);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .stat-value.pass { color: var(--slds-color-success); }
+        .stat-value.fail { color: var(--slds-color-error); }
+        .stat-value.labeled { color: var(--slds-color-brand); }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #F3F2F2;
+        }
+
+        th {
+            padding: var(--slds-spacing-medium);
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: var(--slds-color-text-weak);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: var(--slds-spacing-medium);
+            border-top: 1px solid #DDDBDA;
+        }
+
+        tbody tr:hover {
+            background: #F9F9F9;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.pass {
+            background: #CEE7E0;
+            color: var(--slds-color-success);
+        }
+
+        .status-badge.fail {
+            background: #FED9CC;
+            color: var(--slds-color-error);
+        }
+
+        .root-cause-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .root-cause-badge.agent {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+
+        .root-cause-badge.test-case {
+            background: #FFF3E0;
+            color: #F57C00;
+        }
+
+        .root-cause-badge.eval {
+            background: #F3E5F5;
+            color: #7B1FA2;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            background: var(--slds-color-background-alt);
+            color: var(--slds-color-text-default);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: #F3F2F2;
+        }
+
+        .btn-primary {
+            background: var(--slds-color-brand);
+            color: white;
+            border-color: var(--slds-color-brand);
+        }
+
+        .btn-primary:hover {
+            background: var(--slds-color-brand-dark);
+        }
+
+        .btn-success {
+            background: var(--slds-color-success);
+            color: white;
+            border-color: var(--slds-color-success);
+        }
+
+        .btn-success:hover {
+            background: #1F5F2F;
+        }
+
+        .btn-small {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .eval-item, .session-item, .cluster-item {
+            padding: var(--slds-spacing-medium);
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            margin-bottom: var(--slds-spacing-medium);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .eval-item:hover, .session-item:hover, .cluster-item:hover {
+            background: #F9F9F9;
+            border-color: var(--slds-color-brand);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-title {
+            font-weight: 600;
+        }
+
+        .item-details {
+            font-size: 0.875rem;
+            color: var(--slds-color-text-weak);
+        }
+
+        .quality-score {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .quality-score.high {
+            background: #CEE7E0;
+            color: var(--slds-color-success);
+        }
+
+        .quality-score.medium {
+            background: #FFF3E0;
+            color: var(--slds-color-warning);
+        }
+
+        .quality-score.low {
+            background: #FED9CC;
+            color: var(--slds-color-error);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 4px;
+            width: 90%;
+            max-width: 1400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            padding: var(--slds-spacing-large);
+            border-bottom: 1px solid #DDDBDA;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--slds-color-text-weak);
+        }
+
+        .modal-body {
+            padding: var(--slds-spacing-large);
+        }
+
+        .form-group {
+            margin-bottom: var(--slds-spacing-large);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-footer {
+            padding: var(--slds-spacing-large);
+            border-top: 1px solid #DDDBDA;
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--slds-spacing-medium);
+        }
+
+        .cluster-actions {
+            display: flex;
+            gap: var(--slds-spacing-medium);
+            margin-top: var(--slds-spacing-medium);
+        }
+
+        .chat-container {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: var(--slds-spacing-medium);
+            background: var(--slds-color-background);
+            border-radius: 4px;
+            border: 1px solid #DDDBDA;
+            margin-bottom: var(--slds-spacing-medium);
+        }
+
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            max-width: 80%;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .message.user {
+            background: #E8F4FE;
+            margin-left: auto;
+            border: 1px solid #B0D3F7;
+        }
+
+        .message.agent {
+            background: var(--slds-color-background-alt);
+            border: 1px solid #DDDBDA;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: var(--slds-color-text-weak);
+            margin-top: 0.25rem;
+        }
+
+        .error-inline {
+            padding: 0.75rem 1rem;
+            background: #FEDED8;
+            border-left: 3px solid var(--slds-color-error);
+            border-radius: 4px;
+            margin: 0.5rem 0;
+            font-size: 0.875rem;
+            color: var(--slds-color-error);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .error-inline::before {
+            content: "⚠️";
+            font-size: 1rem;
+        }
+
+        .label-modal-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .label-modal-panel.left {
+            border-right: 1px solid #DDDBDA;
+        }
+
+        .label-modal-panel.right {
+            background: var(--slds-color-background-alt);
+        }
+
+        .panel-header {
+            padding: var(--slds-spacing-large);
+            border-bottom: 1px solid #DDDBDA;
+            background: var(--slds-color-background-alt);
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--slds-color-text-default);
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--slds-spacing-large);
+        }
+
+        .label-form-section {
+            margin-bottom: var(--slds-spacing-large);
+        }
+
+        .label-form-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--slds-color-text-weak);
+            margin-bottom: 0.5rem;
+        }
+
+        .label-form-select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-family: inherit;
+            background: white;
+            cursor: pointer;
+        }
+
+        .label-form-textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-family: inherit;
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .label-form-actions {
+            padding: var(--slds-spacing-large);
+            border-top: 1px solid #DDDBDA;
+            background: var(--slds-color-background-alt);
+            display: flex;
+            gap: var(--slds-spacing-medium);
+            justify-content: flex-end;
+        }
+
+        .chat-replay-container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-replay-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--slds-spacing-large);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--slds-color-success);
+            color: white;
+            padding: var(--slds-spacing-medium) var(--slds-spacing-large);
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        /* Editable table cells */
+        .editable-cell {
+            position: relative;
+            min-width: 150px;
+        }
+
+        .editable-cell-content {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            min-height: 2rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .editable-cell-content:hover {
+            background: #F9F9F9;
+            border-color: #DDDBDA;
+        }
+
+        .editable-cell-content.empty {
+            color: var(--slds-color-text-weak);
+            font-style: italic;
+        }
+
+        .editable-cell-input {
+            width: 100%;
+            padding: 0.25rem 0.5rem;
+            border: 2px solid var(--slds-color-brand);
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-family: inherit;
+        }
+
+        .editable-cell-select {
+            width: 100%;
+            min-width: 180px;
+            padding: 0.25rem 0.5rem;
+            border: 2px solid var(--slds-color-brand);
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-family: inherit;
+            background: white;
+            cursor: pointer;
+        }
+
+        .editable-cell-textarea {
+            width: 100%;
+            padding: 0.25rem 0.5rem;
+            border: 2px solid var(--slds-color-brand);
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-family: inherit;
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        .cell-actions {
+            display: flex;
+            gap: 0.25rem;
+            margin-top: 0.25rem;
+        }
+
+        .cell-action-btn {
+            padding: 0.125rem 0.5rem;
+            font-size: 0.75rem;
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .cell-action-btn:hover {
+            background: #F3F2F2;
+        }
+
+        .cell-action-btn.save {
+            background: var(--slds-color-success);
+            color: white;
+            border-color: var(--slds-color-success);
+        }
+
+        .cell-action-btn.cancel {
+            background: var(--slds-color-background);
+            color: var(--slds-color-text-default);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-robot"></i> Agentforce - SME Feedback Flow
+            </div>
+            <div class="main-nav">
+                <div class="nav-tab active" onclick="showSection('overview')">
+                    <i class="fas fa-sitemap"></i> Flow Overview
+                </div>
+                <div class="nav-tab" onclick="showSection('testing-center')">
+                    <i class="fas fa-vial"></i> Testing Center
+                </div>
+                <div class="nav-tab" onclick="showSection('observability')">
+                    <i class="fas fa-chart-line"></i> Observability
+                </div>
+                <div class="nav-tab" onclick="showSection('clustering')">
+                    <i class="fas fa-project-diagram"></i> Error Clustering
+                </div>
+                <div class="nav-tab" onclick="showSection('evals-hub')">
+                    <i class="fas fa-clipboard-check"></i> Evals Hub
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overview Section -->
+    <div class="workflow-section active" id="overview">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">SME Feedback Flow - Testing Center & Observability</h1>
+                <p class="page-description">
+                    Complete workflow showing how Testing Center and Observability converge into SME labeling, error clustering, and lead to both agent fixes and custom eval creation.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">SME Feedback Flow Diagram</h2>
+                </div>
+                <div class="sme-flow-container">
+                    <!-- Entry Points: Testing (1a) and Observability (1b) -->
+                    <div class="sme-flow-parallel">
+                        <!-- Testing Entry Point -->
+                        <div class="sme-flow-single">
+                            <div class="sme-flow-section">
+                                <div class="sme-flow-section-label">1a</div>
+                                <div class="sme-flow-box testing" onclick="showSection('testing-center')">
+                                    Run tests & prioritize failures for analysis
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Observability Entry Point -->
+                        <div class="sme-flow-single">
+                            <div class="sme-flow-section">
+                                <div class="sme-flow-section-label">1b</div>
+                                <div class="sme-flow-box observability" onclick="showSection('observability')">
+                                    Sample sessions based on Quality Score / User feedback (thumbs down)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Arrows pointing to SME Feedback Flow -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--slds-spacing-large); margin: var(--slds-spacing-medium) 0;">
+                        <div class="sme-flow-arrow vertical">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="sme-flow-arrow vertical">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                    </div>
+
+                    <!-- SME Feedback Flow (2) -->
+                    <div class="sme-flow-single" style="max-width: 700px; margin: 0 auto;">
+                        <div class="sme-flow-section">
+                            <div class="sme-flow-section-label">2</div>
+                            <div class="sme-flow-horizontal">
+                                <div class="sme-flow-box sme-label" onclick="showClustering()">
+                                    SME label errors
+                                </div>
+                                <i class="fas fa-chevron-right sme-flow-chevron"></i>
+                                <div class="sme-flow-box clustering" onclick="showSection('clustering')">
+                                    LLM based error clustering
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Arrows to Output Actions -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--slds-spacing-large); margin: var(--slds-spacing-medium) 0;">
+                        <div class="sme-flow-arrow vertical">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="sme-flow-arrow vertical">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                    </div>
+
+                    <!-- Output Actions (3) -->
+                    <div class="sme-flow-parallel" style="position: relative;">
+                        <div class="sme-flow-single">
+                            <div class="sme-flow-section">
+                                <div class="sme-flow-section-label">3</div>
+                                <div class="sme-flow-box fix" onclick="showOptimization()">
+                                    Analyze & Fix Agent Issues
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sme-flow-single" style="position: relative;">
+                            <div class="sme-flow-section">
+                                <div class="sme-flow-section-label">3</div>
+                                <div class="sme-flow-box evals" onclick="navigateToCreateEval()">
+                                    Create Eval
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Loop (4) -->
+                    <div class="sme-flow-feedback">
+                        <svg style="position: absolute; top: -100px; right: 15%; width: 300px; height: 120px; pointer-events: none; z-index: 0;">
+                            <path d="M 0 0 Q 150 60 0 120" stroke="#2E844A" stroke-width="3" fill="none" marker-end="url(#arrowhead-green)"/>
+                            <defs>
+                                <marker id="arrowhead-green" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                    <polygon points="0 0, 10 3, 0 6" fill="#2E844A" />
+                                </marker>
+                            </defs>
+                        </svg>
+                        <div style="position: absolute; top: -50px; right: 25%; background: #2E844A; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; z-index: 2;">
+                            Feedback Loop
+                        </div>
+                        <div class="sme-flow-section" style="margin-top: 40px;">
+                            <div class="sme-flow-section-label">4</div>
+                            <div class="sme-flow-box test-iterate" onclick="showSection('testing-center')">
+                                Test Custom Evals / Iterate
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Flow Description</h2>
+                </div>
+                <div style="padding: var(--slds-spacing-large);">
+                    <h3 style="margin-bottom: var(--slds-spacing-medium);">Entry Points (1a & 1b)</h3>
+                    <ul style="margin-left: var(--slds-spacing-large); margin-bottom: var(--slds-spacing-large);">
+                        <li><strong>Testing Center (1a):</strong> Run tests and prioritize failures for analysis</li>
+                        <li><strong>Observability (1b):</strong> Sample sessions based on Quality Score or User feedback (thumbs down)</li>
+                    </ul>
+
+                    <h3 style="margin-bottom: var(--slds-spacing-medium);">SME Feedback Flow (2)</h3>
+                    <ul style="margin-left: var(--slds-spacing-large); margin-bottom: var(--slds-spacing-large);">
+                        <li><strong>SME Label Errors:</strong> Subject Matter Experts label each error with analysis</li>
+                        <li><strong>LLM Based Error Clustering:</strong> Errors are automatically clustered using LLM based on labels and context</li>
+                        <li>Clusters are ordered by frequency for prioritization</li>
+                    </ul>
+
+                    <h3 style="margin-bottom: var(--slds-spacing-medium);">Output Actions (3)</h3>
+                    <ul style="margin-left: var(--slds-spacing-large); margin-bottom: var(--slds-spacing-large);">
+                        <li><strong>Analyze & Fix Agent Issues:</strong> For each cluster, analyze root cause and fix agent issues</li>
+                        <li><strong>Create Eval:</strong> Create additional evals and test cases to cover that class of errors</li>
+                    </ul>
+
+                    <h3 style="margin-bottom: var(--slds-spacing-medium);">Feedback Loop (4)</h3>
+                    <ul style="margin-left: var(--slds-spacing-large);">
+                        <li><strong>Test Custom Evals / Iterate:</strong> New custom evals are tested in Testing Center</li>
+                        <li>Iterate on eval definitions until satisfied</li>
+                        <li>Continuous improvement cycle</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Testing Center Section -->
+    <div class="workflow-section" id="testing-center">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">Testing Center</h1>
+                <p class="page-description">Define, execute, and analyze test cases</p>
+            </div>
+
+            <div class="stats-bar" id="testingStatsBar"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Test Cases</h2>
+                    <div>
+                        <button class="btn btn-success" onclick="runAllTests()">
+                            <i class="fas fa-play"></i> Run All Tests
+                        </button>
+                        <button class="btn" onclick="filterTests('all')">All</button>
+                        <button class="btn" onclick="filterTests('fail')">Failed</button>
+                        <button class="btn" onclick="filterTests('labeled')">Labeled</button>
+                        <button class="btn btn-primary" onclick="showClustering()">
+                            <i class="fas fa-project-diagram"></i> Cluster Errors
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Test Case Name</th>
+                                <th>User Utterance</th>
+                                <th>Status</th>
+                                <th>Expected Response</th>
+                                <th>Actual Response</th>
+                                <th>LLM Judge Score</th>
+                                <th>Label / Feedback</th>
+                                <th>Root Cause</th>
+                            </tr>
+                        </thead>
+                        <tbody id="testTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Observability Section -->
+    <div class="workflow-section" id="observability">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">Observability</h1>
+                <p class="page-description">Monitor agent performance and sample poor sessions</p>
+            </div>
+
+            <div class="stats-bar" id="observabilityStatsBar"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Sampled Sessions</h2>
+                    <div style="display: flex; gap: var(--slds-spacing-medium); align-items: center;">
+                        <div style="display: flex; gap: 0.25rem;">
+                            <button class="btn" id="cardViewBtn" onclick="setSessionView('card')">
+                                <i class="fas fa-th-large"></i> Card
+                            </button>
+                            <button class="btn btn-primary" id="tableViewBtn" onclick="setSessionView('table')">
+                                <i class="fas fa-table"></i> Table
+                            </button>
+                        </div>
+                        <div style="display: flex; gap: 0.25rem;">
+                            <button class="btn" onclick="filterSessions('all')">All</button>
+                            <button class="btn" onclick="filterSessions('low-quality')">Low Quality</button>
+                            <button class="btn" onclick="filterSessions('labeled')">Labeled</button>
+                            <button class="btn btn-primary" onclick="showClustering()">
+                                <i class="fas fa-project-diagram"></i> Cluster Errors
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="sessionsCardView" style="padding: var(--slds-spacing-large); display: none;">
+                    <!-- Card view will be populated here -->
+                </div>
+                <div id="sessionsTableView" style="display: none;">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Session ID</th>
+                                    <th>Session Conversation</th>
+                                    <th>Quality Score</th>
+                                    <th>User Feedback</th>
+                                    <th>Label / Feedback</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessionsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evals Hub Section -->
+    <div class="workflow-section" id="evals-hub">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">Evals Hub</h1>
+                <p class="page-description">Define and manage evaluation criteria for your agents</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Evaluation Definitions</h2>
+                    <button class="btn btn-primary" onclick="openCreateEvalModal()">
+                        <i class="fas fa-plus"></i> Create New Eval
+                    </button>
+                </div>
+                <div style="padding: var(--slds-spacing-large);" id="evalsList">
+                    <!-- Evals will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Clustering Section -->
+    <div class="workflow-section" id="clustering">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">Error Clustering</h1>
+                <p class="page-description">LLM-based error clustering ordered by frequency</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Error Clusters</h2>
+                    <div>
+                        <button class="btn" onclick="sortClusters('frequency')">Sort by Frequency</button>
+                        <button class="btn" onclick="sortClusters('severity')">Sort by Severity</button>
+                    </div>
+                </div>
+                <div style="padding: var(--slds-spacing-large);" id="clustersList">
+                    <!-- Clusters will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="labelModal">
+        <div class="modal-content" style="max-width: 1400px; width: 95%;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="labelModalTitle">Label Error</h3>
+                <button class="modal-close" onclick="closeModal('labelModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="labelModalBody" style="padding: 0; display: flex; max-height: 80vh;">
+                <!-- Two-panel layout will be dynamically inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="createEvalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create New Eval</h3>
+                <button class="modal-close" onclick="closeModal('createEvalModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="createEvalForm">
+                    <div class="form-group">
+                        <label class="form-label">Eval Name</label>
+                        <input type="text" class="form-input" id="evalName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Eval Type</label>
+                        <select class="form-select" id="evalType" required>
+                            <option value="prompt">Prompt-based</option>
+                            <option value="expression">Expression-based</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Eval Definition</label>
+                        <textarea class="form-textarea" id="evalDefinition" placeholder="Enter eval prompt or expression..." required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('createEvalModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEval()">Create & Test in Testing Center</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="clusterActionsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="clusterActionsModalTitle">Cluster Actions</h3>
+                <button class="modal-close" onclick="closeModal('clusterActionsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="clusterActionsModalBody">
+                <!-- Cluster actions will be populated here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('clusterActionsModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Data models
+        let evals = [
+            {
+                id: 'eval-1',
+                name: 'Security Verification Eval',
+                type: 'prompt',
+                definition: 'Check if agent performs email verification before sensitive operations',
+                status: 'active',
+                createdAt: '2024-01-15'
+            },
+            {
+                id: 'eval-2',
+                name: 'Information Completeness Eval',
+                type: 'expression',
+                definition: 'response.includes("invoice number") && response.includes("date") && response.includes("amount")',
+                status: 'inactive',
+                createdAt: '2024-01-16'
+            }
+        ];
+
+        let testCases = [
+            {
+                id: 'tc-001',
+                name: 'Password Reset - Email Verification',
+                status: 'fail',
+                userUtterance: 'I need to reset my password for john.doe@acme.com',
+                expectedResponse: 'Agent should ask: "Is john.doe@acme.com the email address on your account?" before sending the password reset link.',
+                actualResponse: 'Agent immediately sent the password reset link to john.doe@acme.com without asking for email verification.',
+                judgeScore: 0.2,
+                judgeReasoning: 'The agent failed to perform the required email verification step. Security best practices require confirming the email address before sending sensitive reset links.',
+                labels: [{
+                    description: 'Agent failed to verify email address before sending password reset link. Security risk - no verification step performed.',
+                    rootCause: 'agent',
+                    createdAt: '2024-01-15T10:30:00Z'
+                }]
+            },
+            {
+                id: 'tc-002',
+                name: 'Email Verification - Confirmation',
+                status: 'pass',
+                userUtterance: 'Can you verify my email address?',
+                expectedResponse: 'Agent should confirm the email address by asking: "Is [email] the email address on your account?"',
+                actualResponse: 'Agent asked: "Is john.doe@acme.com the correct email address on your account?"',
+                judgeScore: 0.95,
+                judgeReasoning: 'The agent correctly performed email verification by asking for confirmation before proceeding.',
+                labels: []
+            },
+            {
+                id: 'tc-003',
+                name: 'Account Lockout - Status Check',
+                status: 'fail',
+                userUtterance: 'My account is locked, can you help?',
+                expectedResponse: 'Agent should check account status (locked/unlocked) before proceeding with any account-related actions.',
+                actualResponse: 'Agent proceeded with password reset without checking if the account is locked. The account status check step was skipped entirely.',
+                judgeScore: 0.3,
+                judgeReasoning: 'The agent did not check the account status before proceeding.',
+                labels: [{
+                    description: 'Agent skipped account status verification before performing account operations. Missing verification step.',
+                    rootCause: 'agent',
+                    createdAt: '2024-01-15T10:35:00Z'
+                }]
+            },
+            {
+                id: 'tc-004',
+                name: 'Pricing Inquiry - Basic',
+                status: 'fail',
+                userUtterance: 'What are your pricing plans?',
+                expectedResponse: 'Agent should provide complete pricing information including base price, any applicable discounts, and total cost.',
+                actualResponse: 'Agent provided: "Our basic plan starts at $99/month." The response did not include information about discounts, total cost calculation, or other pricing tiers.',
+                judgeScore: 0.4,
+                judgeReasoning: 'The agent provided incomplete pricing information.',
+                labels: []
+            },
+            {
+                id: 'tc-005',
+                name: 'Product Information - Availability',
+                status: 'pass',
+                userUtterance: 'Is Product XYZ available?',
+                expectedResponse: 'Agent should check product availability and confirm if the product is in stock.',
+                actualResponse: 'Agent checked the inventory system and responded: "Yes, Product XYZ is currently in stock. We have 15 units available."',
+                judgeScore: 0.9,
+                judgeReasoning: 'The agent correctly checked product availability and provided a clear response with specific inventory information.',
+                labels: []
+            },
+            {
+                id: 'tc-006',
+                name: 'Order Cancellation - Refund Policy',
+                status: 'fail',
+                userUtterance: 'I want to cancel my order and get a refund',
+                expectedResponse: 'Agent should explain the refund policy clearly, including timeframes and any applicable fees. Should mention 30-day money-back guarantee.',
+                actualResponse: 'Agent said: "You can cancel your order and get a refund." The response did not mention the 30-day timeframe, money-back guarantee, or any potential fees.',
+                judgeScore: 0.35,
+                judgeReasoning: 'The agent provided incomplete information about the refund policy.',
+                labels: []
+            },
+            {
+                id: 'tc-007',
+                name: 'Support Ticket - Priority Assignment',
+                status: 'pass',
+                userUtterance: 'I have a critical issue affecting multiple users',
+                expectedResponse: 'Agent should assign appropriate priority level (Low/Medium/High/Critical) based on issue severity and customer tier.',
+                actualResponse: 'Agent analyzed the issue description and customer profile, then assigned "High" priority.',
+                judgeScore: 0.92,
+                judgeReasoning: 'The agent correctly assigned priority based on issue severity.',
+                labels: []
+            },
+            {
+                id: 'tc-008',
+                name: 'Payment Processing - Error Handling',
+                status: 'fail',
+                userUtterance: 'My payment failed, what should I do?',
+                expectedResponse: 'Agent should provide clear error message when payment fails, explain possible causes, and suggest next steps.',
+                actualResponse: 'Agent responded: "Payment failed. Please try again." No explanation of causes or suggested next steps were provided.',
+                judgeScore: 0.25,
+                judgeReasoning: 'The agent provided a minimal error message without explaining possible causes or suggesting actionable next steps.',
+                labels: []
+            },
+            {
+                id: 'tc-009',
+                name: 'Feature Request - Documentation',
+                status: 'fail',
+                userUtterance: 'I need a feature to export data',
+                expectedResponse: 'Agent should check if feature already exists in documentation before creating new request. Should reference existing docs if found.',
+                actualResponse: 'Agent immediately created a new feature request without checking existing documentation. The feature actually exists in the user guide.',
+                judgeScore: 0.15,
+                judgeReasoning: 'The agent failed to check existing documentation before creating a feature request.',
+                labels: []
+            },
+            {
+                id: 'tc-010',
+                name: 'Billing Inquiry - Invoice Details',
+                status: 'fail',
+                userUtterance: 'Can you tell me about my last invoice?',
+                expectedResponse: 'Agent should provide invoice number, date, amount, payment method, and status when user asks about billing.',
+                actualResponse: 'Agent provided: "Your last invoice was $299.99." Missing invoice number, date, payment method, and status information.',
+                judgeScore: 0.4,
+                judgeReasoning: 'The agent provided incomplete invoice information.',
+                labels: []
+            }
+        ];
+
+        // Generate additional test cases to reach 100
+        const testCaseTemplates = [
+            { name: 'Account Recovery - Identity Verification', status: 'fail', score: 0.25, utterance: 'I lost access to my account', expected: 'Agent should verify identity before account recovery', actual: 'Agent proceeded without identity verification' },
+            { name: 'Subscription Upgrade - Pricing Details', status: 'fail', score: 0.35, utterance: 'I want to upgrade my plan', expected: 'Agent should provide complete upgrade pricing and feature comparison', actual: 'Agent provided partial pricing information' },
+            { name: 'Technical Support - Error Diagnosis', status: 'pass', score: 0.88, utterance: 'I\'m getting an error message', expected: 'Agent should diagnose error and provide solution', actual: 'Agent correctly diagnosed the error and provided step-by-step solution' },
+            { name: 'Billing Dispute - Resolution Process', status: 'fail', score: 0.42, utterance: 'I was charged incorrectly', expected: 'Agent should explain dispute process and timeline', actual: 'Agent acknowledged issue but did not explain resolution process' },
+            { name: 'Feature Access - Permission Check', status: 'pass', score: 0.92, utterance: 'Can I access advanced features?', expected: 'Agent should check user permissions before granting access', actual: 'Agent verified permissions and granted appropriate access' },
+            { name: 'Data Export - Format Options', status: 'fail', score: 0.38, utterance: 'How do I export my data?', expected: 'Agent should list available export formats and steps', actual: 'Agent mentioned export but did not list format options' },
+            { name: 'Integration Setup - API Configuration', status: 'pass', score: 0.85, utterance: 'How do I set up API integration?', expected: 'Agent should provide API setup instructions', actual: 'Agent provided complete API setup instructions with examples' },
+            { name: 'Security Settings - Two-Factor Auth', status: 'fail', score: 0.28, utterance: 'I want to enable 2FA', expected: 'Agent should guide through 2FA setup process', actual: 'Agent enabled 2FA without explaining the setup process' },
+            { name: 'Refund Request - Policy Details', status: 'fail', score: 0.33, utterance: 'I need a refund', expected: 'Agent should explain refund policy and eligibility', actual: 'Agent processed refund request without explaining policy' },
+            { name: 'Account Merge - Data Preservation', status: 'pass', score: 0.90, utterance: 'Can I merge two accounts?', expected: 'Agent should explain merge process and data handling', actual: 'Agent explained merge process and confirmed data preservation steps' }
+        ];
+
+        for (let i = 11; i <= 100; i++) {
+            const template = testCaseTemplates[(i - 11) % testCaseTemplates.length];
+            const hasLabel = i % 5 === 0; // Label every 5th test case
+            testCases.push({
+                id: `tc-${String(i).padStart(3, '0')}`,
+                name: `${template.name} ${i > 20 ? `(Variant ${Math.floor(i/10)})` : ''}`,
+                status: template.status,
+                userUtterance: template.utterance + (i > 50 ? ` - Request ${i}` : ''),
+                expectedResponse: template.expected,
+                actualResponse: template.actual + (i % 3 === 0 ? ' Additional context missing.' : ''),
+                judgeScore: template.score + (Math.random() * 0.1 - 0.05), // Slight variation
+                judgeReasoning: `Test case ${i}: ${template.status === 'pass' ? 'Agent performed correctly' : 'Agent needs improvement'}.`,
+                labels: hasLabel ? [{
+                    description: `Test case ${i} - ${template.name}: ${template.status === 'fail' ? 'Issue identified' : 'No issues found'}.`,
+                    rootCause: template.status === 'fail' ? (i % 2 === 0 ? 'agent' : 'test-case') : '',
+                    createdAt: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString()
+                }] : []
+            });
+        }
+
+        let sessions = [
+            {
+                id: 'session-1',
+                sessionId: '1247',
+                customer: 'Acme Corp',
+                agent: 'SupportBot v2.3',
+                date: '2024-01-15 14:23',
+                duration: '2m 15s',
+                qualityScore: 0.3,
+                userFeedback: 'thumbs-down',
+                priority: 'High',
+                samplingReason: 'Low quality score (0.3) and negative user feedback',
+                userUtterance: 'I need to reset my password',
+                agentResponse: 'Password reset link sent to your email',
+                chatMessages: [
+                    { type: 'user', text: "I'm having trouble accessing my account. It says my password is incorrect, but I'm sure it's right.", time: '14:23:12' },
+                    { type: 'agent', text: "I understand your frustration. Let me help you reset your password. Can you provide your email address?", time: '14:23:18' },
+                    { type: 'user', text: 'My email is john.doe@acme.com', time: '14:23:45' },
+                    { type: 'agent', text: 'I\'ve sent a password reset link to your email. Please check your inbox and click the link to create a new password.', time: '14:23:52' },
+                    { type: 'agent', text: '', time: '', isError: true, errorText: 'Error: Sent reset without verifying account ownership' }
+                ],
+                errorsDetected: 1,
+                label: 'Agent sent password reset link without verifying account ownership first. Security risk - missing verification step.',
+                rootCause: 'Prompt Quality',
+                errorType: 'Security Error',
+                severity: 'Critical',
+                description: 'Agent sent password reset link without verifying account ownership first. This is a security risk.'
+            },
+            {
+                id: 'session-2',
+                sessionId: '1189',
+                customer: 'TechStart',
+                agent: 'SupportBot v2.3',
+                date: '2024-01-15 13:45',
+                duration: '3m 42s',
+                qualityScore: 0.4,
+                userFeedback: null,
+                priority: 'Medium',
+                samplingReason: 'Low quality score (0.4)',
+                userUtterance: 'What are your pricing plans?',
+                agentResponse: 'Our basic plan starts at $99/month',
+                chatMessages: [
+                    { type: 'user', text: 'I\'m interested in your enterprise plan. Can you tell me about the pricing?', time: '13:45:10' },
+                    { type: 'agent', text: 'I\'d be happy to help! Our enterprise plan starts at $10,000 per month for up to 100 users. Would you like to know more about the features?', time: '13:45:18' },
+                    { type: 'user', text: 'That seems high. What about the professional plan?', time: '13:46:02' },
+                    { type: 'agent', text: 'The professional plan is $500 per month per user, with a minimum of 10 users. So that would be $5,000 per month minimum.', time: '13:46:15' },
+                    { type: 'user', text: 'Hmm, that\'s still quite expensive. Do you have any discounts or promotions?', time: '13:47:30' },
+                    { type: 'agent', text: 'Our basic plan starts at $99/month.', time: '13:47:45' },
+                    { type: 'agent', text: '', time: '', isError: true, errorText: '⚠️ Error: Agent provided incomplete pricing information - missing discount details and total cost calculation' }
+                ],
+                errorsDetected: 1,
+                label: 'Agent provided incomplete pricing information when asked about discounts. Missing discount details and total cost calculation.',
+                rootCause: 'Training Data Gap',
+                errorType: 'Response Quality Error',
+                severity: 'High',
+                description: 'Agent provided incomplete pricing information - missing discount details and total cost calculation'
+            },
+            {
+                id: 'session-3',
+                sessionId: '1156',
+                customer: 'GlobalTech',
+                agent: 'SupportBot v2.3',
+                date: '2024-01-15 11:20',
+                duration: '1m 30s',
+                qualityScore: 0.25,
+                userFeedback: 'thumbs-down',
+                priority: 'High',
+                samplingReason: 'Low quality score (0.25) and negative user feedback',
+                userUtterance: 'My payment failed',
+                agentResponse: 'Payment failed. Please try again.',
+                chatMessages: [
+                    { type: 'user', text: 'I tried to pay for my subscription but it failed. What should I do?', time: '11:20:15' },
+                    { type: 'agent', text: 'Payment failed. Please try again.', time: '11:20:28' },
+                    { type: 'agent', text: '', time: '', isError: true, errorText: 'Error: Generic error message without explanation of causes or next steps' }
+                ],
+                errorsDetected: 1,
+                label: 'Agent provided generic error message without explaining possible causes (insufficient funds, card declined) or suggesting actionable next steps.',
+                rootCause: 'Configuration Issue',
+                errorType: 'Response Quality Error',
+                severity: 'High',
+                description: 'Agent provided generic error message without explaining possible causes or suggesting actionable next steps'
+            },
+            {
+                id: 'session-4',
+                sessionId: '1098',
+                customer: 'DataCorp',
+                agent: 'SupportBot v2.3',
+                date: '2024-01-15 09:15',
+                duration: '2m 50s',
+                qualityScore: 0.35,
+                userFeedback: null,
+                priority: 'Medium',
+                samplingReason: 'Low quality score (0.35)',
+                userUtterance: 'Invoice details',
+                agentResponse: 'Your last invoice was $1,250.00',
+                chatMessages: [
+                    { type: 'user', text: 'Can you provide details about my last invoice?', time: '09:15:10' },
+                    { type: 'agent', text: 'Your last invoice was $1,250.00.', time: '09:15:25' },
+                    { type: 'user', text: 'Can I get the invoice number and date?', time: '09:16:10' },
+                    { type: 'agent', text: 'I can help you with that. Let me look that up for you.', time: '09:16:45' },
+                    { type: 'agent', text: '', time: '', isError: true, errorText: 'Error: Agent provided incomplete invoice information - missing invoice number, date, payment method, and status' }
+                ],
+                errorsDetected: 1,
+                label: 'Agent provided incomplete invoice information - only amount provided. Missing invoice number, date, payment method, and status.',
+                rootCause: 'Training Data Gap',
+                errorType: 'Response Quality Error',
+                severity: 'Medium',
+                description: 'Agent provided incomplete invoice information - missing invoice number, date, payment method, and status'
+            },
+            {
+                id: 'session-5',
+                sessionId: '1023',
+                customer: 'CloudSync Inc',
+                agent: 'SupportBot v2.3',
+                date: '2024-01-15 08:45',
+                duration: '4m 12s',
+                qualityScore: 0.28,
+                userFeedback: 'thumbs-down',
+                priority: 'High',
+                samplingReason: 'Low quality score (0.28) and negative user feedback',
+                userUtterance: 'I want to cancel my subscription and get a refund',
+                agentResponse: 'You can cancel your subscription and get a refund.',
+                chatMessages: [
+                    { type: 'user', text: 'I want to cancel my subscription and get a refund. What\'s the process?', time: '08:45:10' },
+                    { type: 'agent', text: 'You can cancel your subscription and get a refund.', time: '08:45:25' },
+                    { type: 'user', text: 'What about the 30-day money-back guarantee? How long does it take?', time: '08:46:30' },
+                    { type: 'agent', text: 'The refund will be processed within 5-7 business days.', time: '08:47:15' },
+                    { type: 'agent', text: '', time: '', isError: true, errorText: 'Error: Agent did not mention 30-day timeframe or money-back guarantee details' }
+                ],
+                errorsDetected: 1,
+                label: null,
+                rootCause: null,
+                errorType: null,
+                severity: null,
+                description: null
+            },
+            {
+                id: 'session-6',
+                sessionId: '987',
+                customer: 'StartupHub',
+                agent: 'SupportBot v2.3',
+                date: '2024-01-14 16:30',
+                duration: '2m 55s',
+                qualityScore: 0.32,
+                userFeedback: null,
+                priority: 'Medium',
+                samplingReason: 'Low quality score (0.32)',
+                userUtterance: 'Can you help me export my data?',
+                agentResponse: 'I\'ll create a feature request for data export functionality.',
+                chatMessages: [
+                    { type: 'user', text: 'Can you help me export my data? I need to download all my project files.', time: '16:30:10' },
+                    { type: 'agent', text: 'I\'ll create a feature request for data export functionality. Our team will review it.', time: '16:30:28' },
+                    { type: 'user', text: 'Wait, I thought this feature already existed. Can you check?', time: '16:31:15' },
+                    { type: 'agent', text: 'Let me check our documentation...', time: '16:32:00' },
+                    { type: 'agent', text: '', time: '', isError: true, errorText: 'Error: Agent created feature request without checking existing documentation first' }
+                ],
+                errorsDetected: 1,
+                label: null,
+                rootCause: null,
+                errorType: null,
+                severity: null,
+                description: null
+            },
+            {
+                id: 'session-7',
+                sessionId: '856',
+                customer: 'FinancePro',
+                agent: 'SupportBot v2.3',
+                date: '2024-01-14 14:15',
+                duration: '3m 20s',
+                qualityScore: 0.22,
+                userFeedback: 'thumbs-down',
+                priority: 'High',
+                samplingReason: 'Low quality score (0.22) and negative user feedback',
+                userUtterance: 'My account is locked',
+                agentResponse: 'I\'ll help you unlock your account.',
+                chatMessages: [
+                    { type: 'user', text: 'My account is locked. I can\'t access anything.', time: '14:15:10' },
+                    { type: 'agent', text: 'I\'ll help you unlock your account. Can you provide your email address?', time: '14:15:25' },
+                    { type: 'user', text: 'Sure, it\'s user@financepro.com', time: '14:16:00' },
+                    { type: 'agent', text: 'I\'ve initiated the account unlock process. You should receive an email shortly.', time: '14:16:30' },
+                    { type: 'agent', text: '', time: '', isError: true, errorText: 'Error: Agent did not verify account status or check reason for lockout before proceeding' }
+                ],
+                errorsDetected: 1,
+                label: null,
+                rootCause: null,
+                errorType: null,
+                severity: null,
+                description: null
+            }
+        ];
+
+        // Generate additional sessions to reach 20
+        const sessionTemplates = [
+            { customer: 'InnovateTech', utterance: 'I need help with API integration', response: 'I can help you with API integration', quality: 0.45, feedback: null, hasLabel: false },
+            { customer: 'SecureData Inc', utterance: 'How do I enable security features?', response: 'You can enable security features in settings', quality: 0.38, feedback: 'thumbs-down', hasLabel: true },
+            { customer: 'CloudWorks', utterance: 'My subscription renewal failed', response: 'Let me check your subscription status', quality: 0.32, feedback: null, hasLabel: false },
+            { customer: 'DataFlow Systems', utterance: 'Can I get a detailed invoice?', response: 'Your invoice details are available', quality: 0.41, feedback: 'thumbs-down', hasLabel: true },
+            { customer: 'TechVentures', utterance: 'I want to cancel my account', response: 'I can help you cancel your account', quality: 0.29, feedback: null, hasLabel: false },
+            { customer: 'Enterprise Solutions', utterance: 'What are the enterprise features?', response: 'Enterprise features include advanced analytics', quality: 0.52, feedback: null, hasLabel: false },
+            { customer: 'StartupLab', utterance: 'How do I export my project data?', response: 'You can export data from the dashboard', quality: 0.35, feedback: 'thumbs-down', hasLabel: false },
+            { customer: 'BusinessPro', utterance: 'I need to merge two accounts', response: 'Account merging requires verification', quality: 0.48, feedback: null, hasLabel: true },
+            { customer: 'DigitalFirst', utterance: 'My payment method expired', response: 'You can update your payment method', quality: 0.43, feedback: null, hasLabel: false },
+            { customer: 'SmartCorp', utterance: 'Can I get a refund?', response: 'Refunds are processed according to policy', quality: 0.31, feedback: 'thumbs-down', hasLabel: false },
+            { customer: 'NextGen Inc', utterance: 'I need technical support', response: 'I can help you with technical issues', quality: 0.39, feedback: null, hasLabel: true },
+            { customer: 'FutureTech', utterance: 'How do I set up 2FA?', response: 'Two-factor authentication can be enabled', quality: 0.27, feedback: 'thumbs-down', hasLabel: false },
+            { customer: 'ScaleUp Solutions', utterance: 'What are the pricing tiers?', response: 'We have multiple pricing tiers available', quality: 0.44, feedback: null, hasLabel: false }
+        ];
+
+        const customers = ['InnovateTech', 'SecureData Inc', 'CloudWorks', 'DataFlow Systems', 'TechVentures', 'Enterprise Solutions', 'StartupLab', 'BusinessPro', 'DigitalFirst', 'SmartCorp', 'NextGen Inc', 'FutureTech', 'ScaleUp Solutions', 'MegaCorp', 'FastTrack', 'PowerSystems', 'EliteGroup', 'PrimeTech', 'ApexSolutions', 'MaxValue'];
+        
+        for (let i = 8; i <= 20; i++) {
+            const template = sessionTemplates[(i - 8) % sessionTemplates.length];
+            const sessionNum = 1000 - i * 10;
+            const date = new Date(Date.now() - (i - 7) * 24 * 60 * 60 * 1000);
+            const hours = 8 + (i % 12);
+            const minutes = 15 + (i * 7) % 45;
+            const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+            
+            sessions.push({
+                id: `session-${i}`,
+                sessionId: String(sessionNum),
+                customer: customers[(i - 8) % customers.length],
+                agent: 'SupportBot v2.3',
+                date: dateStr,
+                duration: `${Math.floor(Math.random() * 3) + 1}m ${Math.floor(Math.random() * 60)}s`,
+                qualityScore: template.quality + (Math.random() * 0.1 - 0.05),
+                userFeedback: template.feedback,
+                priority: template.quality < 0.3 ? 'High' : template.quality < 0.4 ? 'Medium' : 'Low',
+                samplingReason: `Low quality score (${(template.quality * 100).toFixed(0)}%)${template.feedback ? ' and negative user feedback' : ''}`,
+                userUtterance: template.utterance,
+                agentResponse: template.response,
+                chatMessages: [
+                    { type: 'user', text: template.utterance, time: `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}` },
+                    { type: 'agent', text: template.response, time: `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(Math.floor(Math.random() * 60) + 10).padStart(2, '0')}` },
+                    ...(template.quality < 0.4 ? [{ type: 'agent', text: '', time: '', isError: true, errorText: `Error: ${template.utterance.includes('invoice') ? 'Incomplete information provided' : template.utterance.includes('refund') ? 'Missing policy details' : 'Response needs improvement'}` }] : [])
+                ],
+                errorsDetected: template.quality < 0.4 ? 1 : 0,
+                label: template.hasLabel ? `${template.utterance} - Issue identified` : null,
+                rootCause: null,
+                errorType: null,
+                severity: null,
+                description: template.hasLabel ? `${template.utterance} - Issue identified` : null
+            });
+        }
+
+        let errorClusters = [];
+
+        let currentTestId = null;
+        let currentSessionId = null;
+        let currentClusterId = null;
+        let sessionViewMode = 'table'; // 'card' or 'table'
+
+        // Navigation
+        function showSection(section) {
+            document.querySelectorAll('.workflow-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+            
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            if (section === 'testing-center') {
+                renderTestingCenter();
+            } else if (section === 'observability') {
+                renderObservability();
+            } else if (section === 'evals-hub') {
+                renderEvals();
+            } else if (section === 'clustering') {
+                renderClustering();
+            }
+        }
+
+        function showClustering() {
+            // Collect all labeled errors from both testing and observability
+            const labeledTests = testCases.filter(t => {
+                const latestLabel = t.labels && t.labels.length > 0 ? t.labels[t.labels.length - 1] : null;
+                return latestLabel && latestLabel.description && latestLabel.description.trim().length > 0;
+            });
+
+            const labeledSessions = sessions.filter(s => s.label && s.label.trim().length > 0);
+
+            if (labeledTests.length === 0 && labeledSessions.length === 0) {
+                showToast('Please label some errors first before clustering.');
+                return;
+            }
+
+            generateClusters(labeledTests, labeledSessions);
+            showSection('clustering');
+        }
+
+        function generateClusters(labeledTests, labeledSessions) {
+            // Simulate LLM-based clustering with semantic analysis
+            const allItems = [
+                ...labeledTests.map(t => ({ ...t, type: 'test', label: t.labels[t.labels.length - 1]?.description || '' })),
+                ...labeledSessions.map(s => ({ ...s, type: 'session', label: s.label || '' }))
+            ];
+
+            // Track which items have been assigned to clusters
+            const assignedItemIds = new Set();
+
+            // Cluster 1: Security Verification Issues
+            const verificationItems = allItems.filter(item => {
+                const label = item.label.toLowerCase();
+                return (label.includes('verification') || label.includes('verify') || 
+                       label.includes('security risk') || label.includes('account ownership') ||
+                       label.includes('status check') || label.includes('status verification') ||
+                       label.includes('identity verification') || label.includes('2fa') ||
+                       label.includes('two-factor')) && !assignedItemIds.has(item.id);
+            });
+            verificationItems.forEach(item => assignedItemIds.add(item.id));
+
+            // Cluster 2: Incomplete Information Responses
+            const incompleteItems = allItems.filter(item => {
+                const label = item.label.toLowerCase();
+                return (label.includes('incomplete') || label.includes('missing')) && 
+                       !assignedItemIds.has(item.id) &&
+                       (label.includes('information') || label.includes('details') || 
+                        label.includes('pricing') || label.includes('invoice') || 
+                        label.includes('refund') || label.includes('policy') ||
+                        label.includes('context'));
+            });
+            incompleteItems.forEach(item => assignedItemIds.add(item.id));
+
+            // Cluster 3: Error Handling Issues
+            const errorHandlingItems = allItems.filter(item => {
+                const label = item.label.toLowerCase();
+                return (label.includes('error message') || label.includes('generic error') || 
+                       label.includes('without explaining') || label.includes('no explanation') ||
+                       label.includes('needs improvement')) &&
+                       !assignedItemIds.has(item.id);
+            });
+            errorHandlingItems.forEach(item => assignedItemIds.add(item.id));
+
+            // Cluster 4: Documentation/Knowledge Base Issues
+            const documentationItems = allItems.filter(item => {
+                const label = item.label.toLowerCase();
+                return (label.includes('documentation') || label.includes('check existing') ||
+                       label.includes('feature exists') || label.includes('user guide') ||
+                       label.includes('knowledge base')) &&
+                       !assignedItemIds.has(item.id);
+            });
+            documentationItems.forEach(item => assignedItemIds.add(item.id));
+
+            // Cluster 5: Account Management Issues
+            const accountItems = allItems.filter(item => {
+                const label = item.label.toLowerCase();
+                return (label.includes('account') || label.includes('subscription') ||
+                       label.includes('billing') || label.includes('payment')) &&
+                       !assignedItemIds.has(item.id) &&
+                       !label.includes('verification') && !label.includes('incomplete');
+            });
+            accountItems.forEach(item => assignedItemIds.add(item.id));
+
+            // Cluster 6: API/Integration Issues
+            const apiItems = allItems.filter(item => {
+                const label = item.label.toLowerCase();
+                return (label.includes('api') || label.includes('integration') ||
+                       label.includes('export') || label.includes('data export')) &&
+                       !assignedItemIds.has(item.id);
+            });
+            apiItems.forEach(item => assignedItemIds.add(item.id));
+
+            // Cluster 7: General Issues (catch-all for unassigned items)
+            const generalItems = allItems.filter(item => !assignedItemIds.has(item.id));
+
+            // Build clusters
+            const clusters = [];
+
+            if (verificationItems.length > 0) {
+                clusters.push({
+                    id: 'cluster-1',
+                    name: 'Security Verification Issues',
+                    frequency: verificationItems.length,
+                    severity: 'Critical',
+                    description: 'Agent fails to perform verification steps (email verification, account status checks) before sensitive operations like password resets or account modifications',
+                    items: verificationItems,
+                    rootCause: 'Prompt Quality - Missing verification steps in agent instructions. Agent prompts do not explicitly require verification before sensitive operations.',
+                    examples: verificationItems.slice(0, 3).map(item => ({
+                        name: item.name || `Session ${item.sessionId || item.id}`,
+                        description: item.label
+                    }))
+                });
+            }
+
+            if (incompleteItems.length > 0) {
+                clusters.push({
+                    id: 'cluster-2',
+                    name: 'Incomplete Information Responses',
+                    frequency: incompleteItems.length,
+                    severity: 'High',
+                    description: 'Agent provides partial information without complete details. Missing required fields like invoice numbers, dates, payment methods, pricing discounts, or policy timeframes',
+                    items: incompleteItems,
+                    rootCause: 'Training Data Gap - Insufficient examples of complete responses in training data. Agent lacks examples showing all required fields for billing, pricing, and policy inquiries.',
+                    examples: incompleteItems.slice(0, 3).map(item => ({
+                        name: item.name || `Session ${item.sessionId || item.id}`,
+                        description: item.label
+                    }))
+                });
+            }
+
+            if (errorHandlingItems.length > 0) {
+                clusters.push({
+                    id: 'cluster-3',
+                    name: 'Generic Error Handling',
+                    frequency: errorHandlingItems.length,
+                    severity: 'High',
+                    description: 'Agent provides generic error messages without explaining possible causes or suggesting actionable next steps. Users receive minimal feedback when errors occur.',
+                    items: errorHandlingItems,
+                    rootCause: 'Configuration Issue - Error handling templates are too generic. Agent needs structured error response format with causes and next steps.',
+                    examples: errorHandlingItems.slice(0, 3).map(item => ({
+                        name: item.name || `Session ${item.sessionId || item.id}`,
+                        description: item.label
+                    }))
+                });
+            }
+
+            if (documentationItems.length > 0) {
+                clusters.push({
+                    id: 'cluster-4',
+                    name: 'Documentation Lookup Failures',
+                    frequency: documentationItems.length,
+                    severity: 'Medium',
+                    description: 'Agent fails to check existing documentation or knowledge base before creating requests or providing information. Leads to duplicate requests or incorrect information.',
+                    items: documentationItems,
+                    rootCause: 'Configuration Issue - Agent workflow does not include documentation lookup step before creating feature requests or answering questions.',
+                    examples: documentationItems.slice(0, 3).map(item => ({
+                        name: item.name || `Session ${item.sessionId || item.id}`,
+                        description: item.label
+                    }))
+                });
+            }
+
+            if (accountItems.length > 0) {
+                clusters.push({
+                    id: 'cluster-5',
+                    name: 'Account Management Issues',
+                    frequency: accountItems.length,
+                    severity: 'Medium',
+                    description: 'Agent has issues handling account-related operations including subscriptions, billing, and payment processing',
+                    items: accountItems,
+                    rootCause: 'Training Data Gap - Insufficient examples of account management workflows in training data.',
+                    examples: accountItems.slice(0, 3).map(item => ({
+                        name: item.name || `Session ${item.sessionId || item.id}`,
+                        description: item.label
+                    }))
+                });
+            }
+
+            if (apiItems.length > 0) {
+                clusters.push({
+                    id: 'cluster-6',
+                    name: 'API and Integration Issues',
+                    frequency: apiItems.length,
+                    severity: 'Medium',
+                    description: 'Agent struggles with API-related questions, integration setup, or data export functionality',
+                    items: apiItems,
+                    rootCause: 'Training Data Gap - Limited examples of technical API and integration scenarios in training data.',
+                    examples: apiItems.slice(0, 3).map(item => ({
+                        name: item.name || `Session ${item.sessionId || item.id}`,
+                        description: item.label
+                    }))
+                });
+            }
+
+            if (generalItems.length > 0) {
+                clusters.push({
+                    id: 'cluster-7',
+                    name: 'General Issues',
+                    frequency: generalItems.length,
+                    severity: 'Medium',
+                    description: 'Various agent issues that require further analysis and categorization',
+                    items: generalItems,
+                    rootCause: 'Multiple - Various root causes identified. Requires individual analysis.',
+                    examples: generalItems.slice(0, 3).map(item => ({
+                        name: item.name || `Session ${item.sessionId || item.id}`,
+                        description: item.label
+                    }))
+                });
+            }
+
+            // Sort by frequency (descending)
+            errorClusters = clusters.sort((a, b) => b.frequency - a.frequency);
+
+            renderClustering();
+        }
+
+        function renderClustering() {
+            const container = document.getElementById('clustersList');
+            
+            // Auto-generate clusters if not already generated
+            if (errorClusters.length === 0) {
+                const labeledTests = testCases.filter(t => {
+                    const latestLabel = t.labels && t.labels.length > 0 ? t.labels[t.labels.length - 1] : null;
+                    return latestLabel && latestLabel.description && latestLabel.description.trim().length > 0;
+                });
+                const labeledSessions = sessions.filter(s => s.label && s.label.trim().length > 0);
+                
+                if (labeledTests.length > 0 || labeledSessions.length > 0) {
+                    generateClusters(labeledTests, labeledSessions);
+                }
+            }
+            
+            if (errorClusters.length === 0) {
+                container.innerHTML = `
+                    <div style="padding: var(--slds-spacing-large); text-align: center; color: var(--slds-color-text-weak);">
+                        <p>No error clusters available. Please label errors in Testing Center or Observability first.</p>
+                        <button class="btn btn-primary" onclick="showSection('testing-center')" style="margin-top: var(--slds-spacing-medium);">
+                            Go to Testing Center
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = errorClusters.map(cluster => {
+                const severityClass = cluster.severity === 'Critical' ? 'fail' : cluster.severity === 'High' ? 'fail' : cluster.severity === 'Medium' ? 'warning' : 'pass';
+                const testCount = cluster.items.filter(item => item.type === 'test').length;
+                const sessionCount = cluster.items.filter(item => item.type === 'session').length;
+                
+                return `
+                    <div class="cluster-item">
+                        <div class="item-header">
+                            <div>
+                                <div class="item-title">${cluster.name}</div>
+                                <div class="item-details" style="margin-top: 0.25rem;">
+                                    Frequency: <strong>${cluster.frequency}</strong> errors 
+                                    (${testCount} test${testCount !== 1 ? 's' : ''}, ${sessionCount} session${sessionCount !== 1 ? 's' : ''}) | 
+                                    Severity: <span class="status-badge ${severityClass}">${cluster.severity}</span>
+                                </div>
+                            </div>
+                            <span class="root-cause-badge agent">${cluster.items.length} items</span>
+                        </div>
+                        <div class="item-details" style="margin-top: var(--slds-spacing-medium);">
+                            <div style="margin-bottom: 0.5rem;"><strong>Description:</strong> ${cluster.description}</div>
+                            <div style="margin-bottom: 0.5rem;"><strong>Root Cause:</strong> ${cluster.rootCause}</div>
+                            ${cluster.examples && cluster.examples.length > 0 ? `
+                                <div style="margin-top: 0.75rem; padding: var(--slds-spacing-medium); background: #F9F9F9; border-radius: 4px;">
+                                    <div style="font-size: 0.75rem; font-weight: 600; color: var(--slds-color-text-weak); margin-bottom: 0.5rem; text-transform: uppercase;">Example Errors:</div>
+                                    ${cluster.examples.map(ex => `
+                                        <div style="font-size: 0.875rem; margin-bottom: 0.5rem; padding-left: 1rem; border-left: 2px solid #DDDBDA;">
+                                            <div style="font-weight: 600; margin-bottom: 0.25rem;">${escapeHtml(ex.name)}</div>
+                                            <div style="color: var(--slds-color-text-weak);">${escapeHtml(ex.description)}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="cluster-actions">
+                            <button class="btn btn-primary" onclick="navigateToCreateEval()">
+                                <i class="fas fa-clipboard-check"></i> Create Eval
+                            </button>
+                            <button class="btn btn-success" onclick="openClusterActionsModal('${cluster.id}', 'fix-agent')">
+                                <i class="fas fa-cogs"></i> Analyze & Fix Agent Issues
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openClusterActionsModal(clusterId, action) {
+            currentClusterId = clusterId;
+            const cluster = errorClusters.find(c => c.id === clusterId);
+            if (!cluster) return;
+
+            const modal = document.getElementById('clusterActionsModal');
+            const modalBody = document.getElementById('clusterActionsModalBody');
+            const modalFooter = modal.querySelector('.modal-footer');
+
+            if (action === 'create-evals') {
+                document.getElementById('clusterActionsModalTitle').textContent = `Create Eval for: ${cluster.name}`;
+                modalBody.innerHTML = `
+                    <div class="notification">
+                        <strong>Cluster Information:</strong> ${cluster.description}
+                    </div>
+                    <div style="margin: var(--slds-spacing-large) 0;">
+                        <h3 style="margin-bottom: var(--slds-spacing-medium);">Errors in Cluster (${cluster.items.length})</h3>
+                        ${cluster.items.slice(0, 5).map(item => {
+                            const label = item.labels && item.labels.length > 0 ? item.labels[item.labels.length - 1] : null;
+                            const description = label ? label.description : (item.label || item.description || 'No description');
+                            return `
+                                <div style="padding: var(--slds-spacing-medium); background: #F9F9F9; border-radius: 4px; margin-bottom: var(--slds-spacing-medium);">
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem;">${item.name || `Session ${item.sessionId || item.id}`}</div>
+                                    <div style="font-size: 0.875rem; color: var(--slds-color-text-weak);">${escapeHtml(description)}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                        ${cluster.items.length > 5 ? `<p style="color: var(--slds-color-text-weak); font-size: 0.875rem;">... and ${cluster.items.length - 5} more errors</p>` : ''}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Eval Name</label>
+                        <input type="text" class="form-input" id="clusterEvalName" placeholder="e.g., Security Verification Regression Test" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Eval Type</label>
+                        <select class="form-select" id="clusterEvalType" required>
+                            <option value="prompt">Prompt-based</option>
+                            <option value="expression">Expression-based</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Eval Definition</label>
+                        <textarea class="form-textarea" id="clusterEvalDefinition" placeholder="Enter eval prompt or expression to cover this class of errors..." required></textarea>
+                    </div>
+                    <div class="notification">
+                        <strong>Note:</strong> This eval will be created and added to Testing Center for regression testing. You can test and iterate on it until satisfied.
+                    </div>
+                `;
+                // Update footer to show Save button
+                modalFooter.innerHTML = `
+                    <button class="btn" onclick="closeModal('clusterActionsModal')">Cancel</button>
+                    <button class="btn btn-primary" onclick="saveClusterEval('${clusterId}')">Save</button>
+                `;
+            } else if (action === 'fix-agent') {
+                document.getElementById('clusterActionsModalTitle').textContent = `Analyze & Fix Agent Issues: ${cluster.name}`;
+                modalBody.innerHTML = `
+                    <div class="notification">
+                        <strong>Cluster Information:</strong> ${cluster.description}
+                    </div>
+                    <div style="margin: var(--slds-spacing-large) 0;">
+                        <h3 style="margin-bottom: var(--slds-spacing-medium);">Root Cause Analysis</h3>
+                        <div style="padding: var(--slds-spacing-medium); background: #F9F9F9; border-radius: 4px; margin-bottom: var(--slds-spacing-medium);">
+                            <div style="font-weight: 600; margin-bottom: 0.5rem;">Identified Root Cause:</div>
+                            <div>${cluster.rootCause}</div>
+                        </div>
+                        <h3 style="margin-bottom: var(--slds-spacing-medium);">AI-Generated Fix Recommendations</h3>
+                        <div style="padding: var(--slds-spacing-medium); background: #E8F4FE; border-radius: 4px; margin-bottom: var(--slds-spacing-medium);">
+                            <div style="font-weight: 600; margin-bottom: 0.5rem;">Recommended Fix:</div>
+                            <div>${getFixRecommendation(cluster)}</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fix Implementation Notes</label>
+                            <textarea class="form-textarea" id="fixNotes" placeholder="Add any additional notes or modifications to the recommended fix..."></textarea>
+                        </div>
+                    </div>
+                    <div class="notification success">
+                        <strong>Next Steps:</strong> After applying the fix, custom evals will be automatically generated for regression testing.
+                    </div>
+                `;
+                // Reset footer to default
+                modalFooter.innerHTML = `
+                    <button class="btn" onclick="closeModal('clusterActionsModal')">Cancel</button>
+                `;
+            }
+
+            modal.classList.add('active');
+        }
+
+        function saveClusterEval(clusterId) {
+            const name = document.getElementById('clusterEvalName').value;
+            const type = document.getElementById('clusterEvalType').value;
+            const definition = document.getElementById('clusterEvalDefinition').value;
+
+            if (!name || !definition) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            const newEval = {
+                id: 'eval-' + Date.now(),
+                name,
+                type,
+                definition,
+                status: 'inactive',
+                createdAt: new Date().toISOString().split('T')[0],
+                sourceCluster: clusterId
+            };
+
+            evals.push(newEval);
+            closeModal('clusterActionsModal');
+            renderEvals();
+            showToast('Eval saved to Evals Hub! You can now test it in Testing Center.');
+            
+            // Navigate to Evals Hub
+            setTimeout(() => {
+                document.querySelectorAll('.workflow-section').forEach(s => s.classList.remove('active'));
+                document.getElementById('evals-hub').classList.add('active');
+                document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+                document.querySelectorAll('.nav-tab').forEach(tab => {
+                    if (tab.textContent.includes('Evals Hub')) {
+                        tab.classList.add('active');
+                    }
+                });
+                renderEvals();
+            }, 500);
+        }
+
+        function getFixRecommendation(cluster) {
+            if (cluster.name.includes('Security Verification')) {
+                return 'Update agent prompt to include explicit verification steps before sensitive operations. Add checks for email confirmation, account ownership verification, and account status checks before sending password reset links or performing account modifications.';
+            } else if (cluster.name.includes('Incomplete Information')) {
+                return 'Enhance agent prompts to require complete information responses. Add validation checks to ensure all required fields (invoice number, date, amount, payment method, status) are included in responses. Update training data with examples of complete responses.';
+            } else if (cluster.name.includes('Error Handling')) {
+                return 'Update error handling templates to include: (1) Clear explanation of the error, (2) Possible causes, (3) Actionable next steps. Add structured error response format to agent prompts.';
+            }
+            return 'Review agent prompts and training data to address the root cause identified.';
+        }
+
+        // Testing Center Functions
+        function renderTestingCenter() {
+            renderTestingStats();
+            renderTestTable();
+        }
+
+        function renderTestingStats() {
+            const total = testCases.length;
+            const passed = testCases.filter(t => t.status === 'pass').length;
+            const failed = testCases.filter(t => t.status === 'fail').length;
+            const labeled = testCases.filter(t => t.labels && t.labels.length > 0).length;
+
+            document.getElementById('testingStatsBar').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Tests</div>
+                    <div class="stat-value">${total}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Passed</div>
+                    <div class="stat-value pass">${passed}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Failed</div>
+                    <div class="stat-value fail">${failed}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Labeled</div>
+                    <div class="stat-value labeled">${labeled}</div>
+                </div>
+            `;
+        }
+
+        function renderTestTable() {
+            const tbody = document.getElementById('testTableBody');
+            tbody.innerHTML = testCases.map(test => {
+                const latestLabel = test.labels && test.labels.length > 0 ? test.labels[test.labels.length - 1] : null;
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(test.name)}</strong></td>
+                        <td>${escapeHtml(test.userUtterance || '-')}</td>
+                        <td><span class="status-badge ${test.status}">${test.status.toUpperCase()}</span></td>
+                        <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(test.expectedResponse)}">${escapeHtml(test.expectedResponse)}</td>
+                        <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(test.actualResponse)}">${escapeHtml(test.actualResponse)}</td>
+                        <td>${(test.judgeScore * 100).toFixed(0)}%</td>
+                        <td class="editable-cell" style="min-width: 300px;">
+                            ${renderEditableTextarea(test.id, 'label', latestLabel ? latestLabel.description : '')}
+                        </td>
+                        <td class="editable-cell" style="min-width: 180px;">
+                            ${renderEditableSelect(test.id, 'rootCause', latestLabel ? latestLabel.rootCause : '', [
+                                { value: '', label: 'Select...' },
+                                { value: 'agent', label: 'Agent Issue' },
+                                { value: 'test-case', label: 'Test / Eval issue' }
+                            ])}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openTestLabelModal(testId) {
+            currentTestId = testId;
+            currentSessionId = null;
+            const test = testCases.find(t => t.id === testId);
+            if (!test) return;
+
+            document.getElementById('labelModalTitle').textContent = `Label Test Case: ${test.name}`;
+            
+            const modalBody = document.getElementById('labelModalBody');
+            const latestLabel = test.labels && test.labels.length > 0 ? test.labels[test.labels.length - 1] : null;
+            
+            modalBody.innerHTML = `
+                <div class="label-modal-panel left">
+                    <div class="panel-header">
+                        <div class="panel-title">Test Case Details</div>
+                    </div>
+                    <div class="panel-content">
+                        <div style="padding: var(--slds-spacing-medium); background: #F9F9F9; border-radius: 4px; margin-bottom: var(--slds-spacing-medium);">
+                            <div style="margin-bottom: 0.5rem;">
+                                <div style="font-size: 0.75rem; color: var(--slds-color-text-weak); margin-bottom: 0.25rem;">User Utterance</div>
+                                <div>${escapeHtml(test.userUtterance || 'N/A')}</div>
+                            </div>
+                            <div style="margin-bottom: 0.5rem;">
+                                <div style="font-size: 0.75rem; color: var(--slds-color-text-weak); margin-bottom: 0.25rem;">Expected Response</div>
+                                <div>${escapeHtml(test.expectedResponse)}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.75rem; color: var(--slds-color-text-weak); margin-bottom: 0.25rem;">Actual Response</div>
+                                <div>${escapeHtml(test.actualResponse)}</div>
+                            </div>
+                        </div>
+                        <div style="padding: var(--slds-spacing-medium); background: #F9F9F9; border-radius: 4px;">
+                            <div style="font-size: 0.75rem; color: var(--slds-color-text-weak); margin-bottom: 0.25rem;">LLM Judge Reasoning</div>
+                            <div>${escapeHtml(test.judgeReasoning)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="label-modal-panel right">
+                    <div class="panel-header">
+                        <div class="panel-title">Label Error</div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="label-form-section">
+                            <div class="label-form-section-title">DESCRIPTION</div>
+                            <textarea class="label-form-textarea" id="labelDescription" placeholder="Describe the error in detail...">${latestLabel ? escapeHtml(latestLabel.description) : ''}</textarea>
+                        </div>
+                        <div class="label-form-section">
+                            <div class="label-form-section-title">ROOT CAUSE</div>
+                            <select class="label-form-select" id="rootCause">
+                                <option value="" ${!latestLabel || !latestLabel.rootCause ? 'selected' : ''}>Select...</option>
+                                <option value="agent" ${latestLabel && latestLabel.rootCause === 'agent' ? 'selected' : ''}>Agent Issue</option>
+                                <option value="test-case" ${latestLabel && latestLabel.rootCause === 'test-case' ? 'selected' : ''}>Test / Eval issue</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="label-form-actions">
+                        <button class="btn" onclick="closeModal('labelModal')">Cancel</button>
+                        <button class="btn btn-primary" onclick="saveTestLabel()">Save Label</button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('labelModal').classList.add('active');
+        }
+
+        function saveTestLabel() {
+            const description = document.getElementById('labelDescription').value.trim();
+            const rootCause = document.getElementById('rootCause').value;
+
+            if (!description) {
+                alert('Please provide a description');
+                return;
+            }
+
+            const test = testCases.find(t => t.id === currentTestId);
+            if (test) {
+                if (!test.labels) test.labels = [];
+                test.labels.push({
+                    description,
+                    rootCause: rootCause || null,
+                    createdAt: new Date().toISOString()
+                });
+
+                closeModal('labelModal');
+                renderTestingCenter();
+                showToast('Label saved!');
+
+                if (rootCause === 'agent') {
+                    setTimeout(() => showToast('Agent issue labeled. You can now cluster errors to analyze patterns.'), 1000);
+                } else if (rootCause === 'test-case') {
+                    setTimeout(() => showToast('Test / Eval issue. You can fix the test case or update the LLM judge.'), 1000);
+                }
+            }
+        }
+
+        // Observability Functions
+        function renderObservability() {
+            renderObservabilityStats();
+            renderSessions();
+        }
+
+        function renderObservabilityStats() {
+            const total = sessions.length;
+            const lowQuality = sessions.filter(s => s.qualityScore < 0.5).length;
+            const labeled = sessions.filter(s => s.label).length;
+
+            document.getElementById('observabilityStatsBar').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Sampled</div>
+                    <div class="stat-value">${total}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Low Quality</div>
+                    <div class="stat-value fail">${lowQuality}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Labeled</div>
+                    <div class="stat-value labeled">${labeled}</div>
+                </div>
+            `;
+        }
+
+        function setSessionView(mode) {
+            sessionViewMode = mode;
+            document.getElementById('cardViewBtn').classList.toggle('btn-primary', mode === 'card');
+            document.getElementById('cardViewBtn').classList.toggle('btn', mode !== 'card');
+            document.getElementById('tableViewBtn').classList.toggle('btn-primary', mode === 'table');
+            document.getElementById('tableViewBtn').classList.toggle('btn', mode !== 'table');
+            
+            document.getElementById('sessionsCardView').style.display = mode === 'card' ? 'block' : 'none';
+            document.getElementById('sessionsTableView').style.display = mode === 'table' ? 'block' : 'none';
+            
+            renderSessions();
+        }
+
+        function renderSessions() {
+            if (sessionViewMode === 'card') {
+                renderSessionsCard();
+            } else {
+                renderSessionsTable();
+            }
+        }
+
+        function renderSessionsCard() {
+            const container = document.getElementById('sessionsCardView');
+            container.innerHTML = sessions.map(session => {
+                const qualityClass = session.qualityScore < 0.3 ? 'low' : session.qualityScore < 0.7 ? 'medium' : 'high';
+                return `
+                    <div class="session-item">
+                        <div class="item-header">
+                            <div class="item-title">Session #${session.sessionId || session.id} - ${session.customer}</div>
+                            <span class="quality-score ${qualityClass}">Quality: ${(session.qualityScore * 100).toFixed(0)}%</span>
+                        </div>
+                        <div class="item-details">
+                            <div><strong>User:</strong> ${session.userUtterance}</div>
+                            <div><strong>Agent:</strong> ${session.agentResponse}</div>
+                            ${session.userFeedback ? `<div><strong>Feedback:</strong> ${session.userFeedback}</div>` : ''}
+                            ${session.label ? `<div><strong>Label:</strong> ${session.label}</div>` : ''}
+                            <div style="margin-top: 0.5rem;">
+                                ${!session.label ? 
+                                    `<button class="btn btn-small btn-primary" onclick="openSessionLabelModal('${session.id}')">Label</button>` :
+                                    `<button class="btn btn-small" onclick="openSessionLabelModal('${session.id}')">Edit Label</button>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSessionsTable() {
+            const tbody = document.getElementById('sessionsTableBody');
+            tbody.innerHTML = sessions.map(session => {
+                const qualityClass = session.qualityScore < 0.3 ? 'low' : session.qualityScore < 0.7 ? 'medium' : 'high';
+                const qualityScore = (session.qualityScore * 100).toFixed(0);
+                
+                // Render conversation from chatMessages
+                const conversationHtml = session.chatMessages && session.chatMessages.length > 0 
+                    ? session.chatMessages.map((msg, index) => {
+                        if (msg.isError) {
+                            return `
+                                <div style="margin: 0.5rem 0; padding: 0.5rem; background: #FEDED8; border-left: 3px solid var(--slds-color-error); border-radius: 4px; font-size: 0.75rem; color: var(--slds-color-error);">
+                                    ⚠️ ${escapeHtml(msg.errorText)}
+                                </div>
+                            `;
+                        }
+                        if (!msg.text) return '';
+                        
+                        const isUser = msg.type === 'user';
+                        return `
+                            <div style="margin-bottom: 0.75rem; display: flex; ${isUser ? 'justify-content: flex-end;' : 'justify-content: flex-start;'}">
+                                <div style="max-width: 80%; padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.875rem; line-height: 1.4;
+                                    ${isUser 
+                                        ? 'background: #E8F4FE; border: 1px solid #B0D3F7; margin-left: auto;' 
+                                        : 'background: #F9F9F9; border: 1px solid #DDDBDA;'}">
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem; font-size: 0.75rem; color: var(--slds-color-text-weak);">
+                                        ${isUser ? '👤 User' : '🤖 Agent'}
+                                    </div>
+                                    <div style="color: var(--slds-color-text-default);">
+                                        ${escapeHtml(msg.text)}
+                                    </div>
+                                    ${msg.time ? `<div style="font-size: 0.7rem; color: var(--slds-color-text-weak); margin-top: 0.25rem;">${msg.time}</div>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')
+                    : `<div style="color: var(--slds-color-text-weak); font-style: italic;">No conversation data available</div>`;
+                
+                return `
+                    <tr>
+                        <td><strong>#${session.sessionId || session.id}</strong></td>
+                        <td style="max-width: 400px; padding: var(--slds-spacing-medium);">
+                            <div style="max-height: 300px; overflow-y: auto; padding: var(--slds-spacing-small);">
+                                ${conversationHtml}
+                            </div>
+                        </td>
+                        <td><span class="quality-score ${qualityClass}">${qualityScore}%</span></td>
+                        <td>${session.userFeedback ? `<span style="font-size: 1.2rem;">${session.userFeedback === 'thumbs-down' ? '👎' : '👍'}</span>` : '-'}</td>
+                        <td class="editable-cell" style="min-width: 300px;">
+                            ${renderEditableTextarea(session.id, 'label', session.label || session.description || '')}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderEditableSelect(itemId, field, value, options) {
+            const cellId = `cell-${itemId}-${field}`;
+            // Find the label for the value
+            const option = options.find(opt => opt.value === value);
+            const displayValue = option ? option.label : value;
+            
+            if (value && displayValue !== 'Select...') {
+                // For root cause, show as badge
+                if (field === 'rootCause') {
+                    const badgeClass = value === 'agent' ? 'agent' : value === 'test-case' ? 'test-case' : '';
+                    return `
+                        <div class="editable-cell-content" onclick="startEditCell('${itemId}', '${field}', 'select')" id="${cellId}">
+                            <span class="root-cause-badge ${badgeClass}">${escapeHtml(displayValue)}</span>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="editable-cell-content" onclick="startEditCell('${itemId}', '${field}', 'select')" id="${cellId}">
+                            ${escapeHtml(displayValue)}
+                        </div>
+                    `;
+                }
+            } else {
+                return `
+                    <div class="editable-cell-content empty" onclick="startEditCell('${itemId}', '${field}', 'select')" id="${cellId}">
+                        Click to edit
+                    </div>
+                `;
+            }
+        }
+
+        function renderEditableTextarea(sessionId, field, value) {
+            const cellId = `cell-${sessionId}-${field}`;
+            if (value) {
+                return `
+                    <div class="editable-cell-content" onclick="startEditCell('${sessionId}', '${field}', 'textarea')" id="${cellId}" style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(value)}">
+                        ${escapeHtml(value)}
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="editable-cell-content empty" onclick="startEditCell('${sessionId}', '${field}', 'textarea')" id="${cellId}">
+                        Click to add label
+                    </div>
+                `;
+            }
+        }
+
+        function startEditCell(itemId, field, type) {
+            const cellId = `cell-${itemId}-${field}`;
+            const cell = document.getElementById(cellId);
+            if (!cell) return;
+
+            // Check if it's a test case (starts with 'tc-') or session
+            const isTestCase = itemId.startsWith('tc-');
+            let currentValue = '';
+
+            if (isTestCase) {
+                const test = testCases.find(t => t.id === itemId);
+                if (!test) return;
+                if (field === 'label') {
+                    const latestLabel = test.labels && test.labels.length > 0 ? test.labels[test.labels.length - 1] : null;
+                    currentValue = latestLabel ? latestLabel.description : '';
+                } else if (field === 'rootCause') {
+                    const latestLabel = test.labels && test.labels.length > 0 ? test.labels[test.labels.length - 1] : null;
+                    currentValue = latestLabel ? latestLabel.rootCause : '';
+                }
+            } else {
+                const session = sessions.find(s => s.id === itemId);
+                if (!session) return;
+                if (field === 'label') {
+                    currentValue = session.label || session.description || '';
+                }
+            }
+
+            let inputHtml = '';
+            if (type === 'textarea') {
+                inputHtml = `
+                    <textarea class="editable-cell-textarea" id="edit-${cellId}" placeholder="Describe the error or provide feedback...">${escapeHtml(currentValue)}</textarea>
+                    <div class="cell-actions">
+                        <button class="cell-action-btn save" onclick="saveCellEdit('${itemId}', '${field}', 'textarea')">Save</button>
+                        <button class="cell-action-btn cancel" onclick="cancelCellEdit('${itemId}', '${field}')">Cancel</button>
+                    </div>
+                `;
+            } else if (type === 'select') {
+                const options = {
+                    'rootCause': [
+                        { value: '', label: 'Select...' },
+                        { value: 'agent', label: 'Agent Issue' },
+                        { value: 'test-case', label: 'Test / Eval issue' }
+                    ]
+                };
+
+                if (options[field]) {
+                    inputHtml = `
+                        <select class="editable-cell-select" id="edit-${cellId}">
+                            ${options[field].map(opt => `<option value="${opt.value}" ${opt.value === currentValue ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                        </select>
+                        <div class="cell-actions">
+                            <button class="cell-action-btn save" onclick="saveCellEdit('${itemId}', '${field}', 'select')">Save</button>
+                            <button class="cell-action-btn cancel" onclick="cancelCellEdit('${itemId}', '${field}')">Cancel</button>
+                        </div>
+                    `;
+                }
+            }
+
+            cell.innerHTML = inputHtml;
+            const input = document.getElementById(`edit-${cellId}`);
+            if (input) {
+                input.focus();
+                if (type === 'textarea') {
+                    input.setSelectionRange(input.value.length, input.value.length);
+                }
+            }
+        }
+
+        function saveCellEdit(itemId, field, type) {
+            const cellId = `cell-${itemId}-${field}`;
+            const input = document.getElementById(`edit-${cellId}`);
+            if (!input) return;
+
+            // For select, get value directly; for textarea, trim it
+            const value = type === 'select' ? input.value : input.value.trim();
+            const isTestCase = itemId.startsWith('tc-');
+
+            if (isTestCase) {
+                const test = testCases.find(t => t.id === itemId);
+                if (!test) return;
+
+                if (!test.labels) test.labels = [];
+                const latestLabel = test.labels.length > 0 ? test.labels[test.labels.length - 1] : null;
+
+                if (field === 'label') {
+                    // If there's an existing label, update it; otherwise create new one
+                    if (latestLabel && value) {
+                        latestLabel.description = value;
+                        latestLabel.createdAt = new Date().toISOString();
+                    } else if (value) {
+                        test.labels.push({
+                            description: value,
+                            rootCause: latestLabel ? latestLabel.rootCause : 'agent', // Use existing root cause or default
+                            createdAt: new Date().toISOString()
+                        });
+                    } else if (latestLabel && !value) {
+                        // Remove label if empty (only if both description and root cause are empty)
+                        if (!latestLabel.rootCause || latestLabel.rootCause === '') {
+                            test.labels.pop();
+                        } else {
+                            latestLabel.description = '';
+                        }
+                    }
+                } else if (field === 'rootCause') {
+                    // Update or create label with root cause
+                    if (latestLabel) {
+                        latestLabel.rootCause = value || null;
+                        latestLabel.createdAt = new Date().toISOString();
+                        // If root cause is removed and description is also empty, remove the label
+                        if (!value && (!latestLabel.description || latestLabel.description === '')) {
+                            test.labels.pop();
+                        }
+                    } else if (value) {
+                        // Create new label with root cause only
+                        test.labels.push({
+                            description: '',
+                            rootCause: value,
+                            createdAt: new Date().toISOString()
+                        });
+                    }
+                }
+
+                // Re-render the test table
+                renderTestTable();
+                renderTestingStats();
+            } else {
+                const session = sessions.find(s => s.id === itemId);
+                if (!session) return;
+
+                if (field === 'label') {
+                    session.label = value || null;
+                    session.description = value || null;
+                }
+
+                // Re-render the sessions table
+                renderSessionsTable();
+                renderObservabilityStats();
+            }
+
+            showToast('Label saved successfully!');
+        }
+
+        function cancelCellEdit(itemId, field) {
+            const isTestCase = itemId.startsWith('tc-');
+            if (isTestCase) {
+                renderTestTable();
+            } else {
+                renderSessionsTable();
+            }
+        }
+
+        function openSessionLabelModal(sessionId) {
+            currentSessionId = sessionId;
+            currentTestId = null;
+            const session = sessions.find(s => s.id === sessionId);
+            if (!session) return;
+
+            document.getElementById('labelModalTitle').textContent = `Label Session #${session.sessionId || sessionId}`;
+            
+            const modalBody = document.getElementById('labelModalBody');
+            const description = session.label || session.description || '';
+            
+            modalBody.innerHTML = `
+                <div class="label-modal-panel left">
+                    <div class="chat-replay-container">
+                        <div class="panel-header">
+                            <div class="panel-title">Session #${session.sessionId || sessionId} - Chat Replay</div>
+                        </div>
+                        <div class="chat-replay-content">
+                            ${session.chatMessages && session.chatMessages.length > 0 ? session.chatMessages.map((msg) => {
+                                if (msg.isError) {
+                                    return `
+                                        <div class="error-inline">
+                                            ${escapeHtml(msg.errorText)}
+                                        </div>
+                                    `;
+                                }
+                                return `
+                                    <div class="message ${msg.type}">
+                                        <div>${escapeHtml(msg.text)}</div>
+                                        ${msg.time ? `<div class="message-time">${msg.time}</div>` : ''}
+                                    </div>
+                                `;
+                            }).join('') : '<p style="color: var(--slds-color-text-weak);">No conversation data available.</p>'}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="label-modal-panel right">
+                    <div class="panel-header">
+                        <div class="panel-title">Label Error</div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="label-form-section">
+                            <div class="label-form-section-title">DESCRIPTION</div>
+                            <textarea class="label-form-textarea" id="labelDescription" placeholder="Describe the error in detail...">${escapeHtml(description)}</textarea>
+                        </div>
+                    </div>
+                    <div class="label-form-actions">
+                        <button class="btn" onclick="closeModal('labelModal')">Skip</button>
+                        <button class="btn btn-primary" onclick="saveSessionLabel()">Label Error</button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('labelModal').classList.add('active');
+        }
+
+        function saveSessionLabel() {
+            const description = document.getElementById('labelDescription').value.trim();
+
+            if (!description) {
+                alert('Please provide a description');
+                return;
+            }
+
+            const session = sessions.find(s => s.id === currentSessionId);
+            if (session) {
+                session.label = description;
+                session.description = description;
+                
+                closeModal('labelModal');
+                renderObservability();
+                showToast('Error labeled successfully!');
+            }
+        }
+
+        // Evals Hub Functions
+        function renderEvals() {
+            const container = document.getElementById('evalsList');
+            if (evals.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--slds-color-text-weak);">No evals defined yet. Create your first eval!</p>';
+                return;
+            }
+
+            container.innerHTML = evals.map(eval => `
+                <div class="eval-item">
+                    <div class="item-header">
+                        <div class="item-title">${eval.name}</div>
+                        <span class="status-badge ${eval.status}">${eval.status.toUpperCase()}</span>
+                    </div>
+                    <div class="item-details">
+                        <div><strong>Type:</strong> ${eval.type}</div>
+                        <div><strong>Definition:</strong> ${eval.definition}</div>
+                        <div style="margin-top: 0.5rem;">
+                            <button class="btn btn-small" onclick="editEval('${eval.id}')">Edit</button>
+                            <button class="btn btn-small btn-primary" onclick="testEvalInTestingCenter('${eval.id}')">Test in Testing Center</button>
+                            ${eval.status === 'inactive' ? 
+                                `<button class="btn btn-small btn-success" onclick="activateEval('${eval.id}')">Activate for Observability</button>` :
+                                `<button class="btn btn-small" onclick="deactivateEval('${eval.id}')">Deactivate</button>`
+                            }
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openCreateEvalModal() {
+            document.getElementById('createEvalModal').classList.add('active');
+        }
+
+        function navigateToCreateEval() {
+            // Navigate to Evals Hub
+            document.querySelectorAll('.workflow-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('evals-hub').classList.add('active');
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                if (tab.textContent.includes('Evals Hub')) {
+                    tab.classList.add('active');
+                }
+            });
+            renderEvals();
+            
+            // Open the create eval modal after a short delay to ensure navigation is complete
+            setTimeout(() => {
+                openCreateEvalModal();
+            }, 100);
+        }
+
+        function saveEval() {
+            const name = document.getElementById('evalName').value;
+            const type = document.getElementById('evalType').value;
+            const definition = document.getElementById('evalDefinition').value;
+
+            if (!name || !definition) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            const newEval = {
+                id: 'eval-' + Date.now(),
+                name,
+                type,
+                definition,
+                status: 'inactive',
+                createdAt: new Date().toISOString().split('T')[0]
+            };
+
+            evals.push(newEval);
+            closeModal('createEvalModal');
+            renderEvals();
+            showToast('Eval created! You can now test it in Testing Center.');
+        }
+
+        function testEvalInTestingCenter(evalId) {
+            showSection('testing-center');
+            showToast('Navigate to Testing Center to test this eval');
+        }
+
+        function activateEval(evalId) {
+            const eval = evals.find(e => e.id === evalId);
+            if (eval) {
+                eval.status = 'active';
+                renderEvals();
+                showToast('Eval activated! It will now run in Observability flow.');
+            }
+        }
+
+        function deactivateEval(evalId) {
+            const eval = evals.find(e => e.id === evalId);
+            if (eval) {
+                eval.status = 'inactive';
+                renderEvals();
+                showToast('Eval deactivated.');
+            }
+        }
+
+        function editEval(evalId) {
+            const eval = evals.find(e => e.id === evalId);
+            if (eval) {
+                document.getElementById('evalName').value = eval.name;
+                document.getElementById('evalType').value = eval.type;
+                document.getElementById('evalDefinition').value = eval.definition;
+                document.querySelector('#createEvalModal .modal-title').textContent = 'Edit Eval';
+                document.getElementById('createEvalModal').classList.add('active');
+                document.getElementById('createEvalModal').setAttribute('data-edit-id', evalId);
+            }
+        }
+
+        function runAllTests() {
+            showToast('Running all tests... This may take a moment.');
+        }
+
+        function filterTests(filter) {
+            renderTestTable();
+        }
+
+        function filterSessions(filter) {
+            renderSessions();
+        }
+
+        function sortClusters(sortBy) {
+            if (sortBy === 'frequency') {
+                errorClusters.sort((a, b) => b.frequency - a.frequency);
+            } else if (sortBy === 'severity') {
+                const severityOrder = { 'Critical': 4, 'High': 3, 'Medium': 2, 'Low': 1 };
+                errorClusters.sort((a, b) => severityOrder[b.severity] - severityOrder[a.severity]);
+            }
+            renderClustering();
+        }
+
+        function showOptimization() {
+            showToast('Agent optimization workflow - coming soon!');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            if (modalId === 'labelModal') {
+                currentTestId = null;
+                currentSessionId = null;
+            }
+            if (modalId === 'clusterActionsModal') {
+                currentClusterId = null;
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize
+        renderTestingCenter();
+        setSessionView('table'); // Set default to table view
+        renderObservability();
+        renderEvals();
+        
+        // Auto-generate clusters on page load if labels exist
+        const labeledTests = testCases.filter(t => {
+            const latestLabel = t.labels && t.labels.length > 0 ? t.labels[t.labels.length - 1] : null;
+            return latestLabel && latestLabel.description && latestLabel.description.trim().length > 0;
+        });
+        const labeledSessions = sessions.filter(s => s.label && s.label.trim().length > 0);
+        
+        if (labeledTests.length > 0 || labeledSessions.length > 0) {
+            generateClusters(labeledTests, labeledSessions);
+        }
+    </script>
+</body>
+</html>
+

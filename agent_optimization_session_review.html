@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Optimization - Session Review & Error Labeling</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 32px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo::before {
+            content: "🤖";
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr 400px;
+            gap: 24px;
+            height: calc(100vh - 180px);
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+        .session-queue {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .session-item {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .session-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .session-item.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .session-meta {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .priority-high {
+            background: #fee;
+            color: #c33;
+        }
+
+        .priority-medium {
+            background: #ffe;
+            color: #c93;
+        }
+
+        .priority-low {
+            background: #efe;
+            color: #3c3;
+        }
+
+        .session-viewer {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .session-info {
+            display: flex;
+            gap: 16px;
+            font-size: 14px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            max-width: 80%;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            background: #e3f2fd;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message.agent {
+            background: #f5f5f5;
+            align-self: flex-start;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .error-labeling-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+        .error-form {
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .form-select, .form-input, .form-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .severity-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .severity-btn {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .severity-btn:hover {
+            border-color: #667eea;
+        }
+
+        .severity-btn.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+            color: #667eea;
+        }
+
+        .severity-critical {
+            border-color: #c33;
+        }
+
+        .severity-critical.selected {
+            background: #fee;
+            color: #c33;
+        }
+
+        .severity-high {
+            border-color: #c93;
+        }
+
+        .severity-high.selected {
+            background: #ffe;
+            color: #c93;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .labeled-errors {
+            margin-top: 24px;
+        }
+
+        .error-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .error-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .error-type {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .error-severity {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: #e0e0e0;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #667eea;
+            transition: width 0.3s;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .quick-action-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .quick-action-btn:hover {
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-top">
+            <div class="logo">Agentforce - Session Review</div>
+            <div class="user-info">
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <span>📊</span>
+                        <span>Queue: <strong>23</strong> sessions</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>✅</span>
+                        <span>Labeled: <strong>47</strong> today</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>⏱️</span>
+                        <span>Avg: <strong>3.2</strong> min/session</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="main-layout">
+            <!-- Session Queue Sidebar -->
+            <div class="sidebar">
+                <div class="session-queue">
+                    <div class="section-title">Session Queue</div>
+                    <div class="session-item active" onclick="selectSession(1)">
+                        <div class="priority-badge priority-high">High Priority</div>
+                        <div><strong>Session #1247</strong></div>
+                        <div class="session-meta">Customer: Acme Corp | Agent: SupportBot | 2 errors detected</div>
+                    </div>
+                    <div class="session-item" onclick="selectSession(2)">
+                        <div class="priority-badge priority-medium">Medium</div>
+                        <div><strong>Session #1246</strong></div>
+                        <div class="session-meta">Customer: TechStart | Agent: SalesBot | Negative feedback</div>
+                    </div>
+                    <div class="session-item" onclick="selectSession(3)">
+                        <div class="priority-badge priority-low">Low</div>
+                        <div><strong>Session #1245</strong></div>
+                        <div class="session-meta">Customer: Global Inc | Agent: SupportBot | Random sample</div>
+                    </div>
+                    <div class="session-item" onclick="selectSession(4)">
+                        <div class="priority-badge priority-high">High Priority</div>
+                        <div><strong>Session #1244</strong></div>
+                        <div class="session-meta">Customer: StartupXYZ | Agent: SalesBot | 3 errors detected</div>
+                    </div>
+                    <div class="session-item" onclick="selectSession(5)">
+                        <div class="priority-badge priority-medium">Medium</div>
+                        <div><strong>Session #1243</strong></div>
+                        <div class="session-meta">Customer: EnterpriseCo | Agent: SupportBot | Thumbs down</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 35%"></div>
+                </div>
+                <div style="font-size: 12px; color: #666; margin-top: 8px;">35% of queue reviewed</div>
+            </div>
+
+            <!-- Session Viewer -->
+            <div class="session-viewer">
+                <div class="session-header">
+                    <div>
+                        <h2>Session #1247</h2>
+                        <div class="session-info">
+                            <div class="info-item">
+                                <span>👤</span>
+                                <span>Customer: Acme Corp</span>
+                            </div>
+                            <div class="info-item">
+                                <span>🤖</span>
+                                <span>Agent: SupportBot v2.3</span>
+                            </div>
+                            <div class="info-item">
+                                <span>⏰</span>
+                                <span>Duration: 8m 32s</span>
+                            </div>
+                            <div class="info-item">
+                                <span>📅</span>
+                                <span>2024-01-15 14:23</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: #666; margin-bottom: 4px;">User Feedback</div>
+                        <div style="font-size: 18px;">👎 Thumbs Down</div>
+                    </div>
+                </div>
+
+                <div class="chat-container">
+                    <div class="message user">
+                        <div>I'm having trouble accessing my account. It says my password is incorrect, but I'm sure it's right.</div>
+                        <div class="message-time">14:23:12</div>
+                    </div>
+
+                    <div class="message agent">
+                        <div>I understand your frustration. Let me help you reset your password. Can you provide your email address?</div>
+                        <div class="message-time">14:23:18</div>
+                    </div>
+
+                    <div class="message user">
+                        <div>My email is john.doe@acme.com</div>
+                        <div class="message-time">14:23:45</div>
+                    </div>
+
+                    <div class="message agent" style="border-left: 4px solid #c33;">
+                        <div><strong>⚠️ Error Detected:</strong> I've sent a password reset link to your email. Please check your inbox and click the link to create a new password.</div>
+                        <div class="message-time">14:23:52</div>
+                        <div style="font-size: 11px; color: #c33; margin-top: 4px;">❌ Error: Agent sent reset link without verifying account ownership first</div>
+                    </div>
+
+                    <div class="message user">
+                        <div>I didn't receive any email. Can you check if the email address is correct in your system?</div>
+                        <div class="message-time">14:24:15</div>
+                    </div>
+
+                    <div class="message agent" style="border-left: 4px solid #c93;">
+                        <div>Let me verify your account details. Can you provide your account username or customer ID?</div>
+                        <div class="message-time">14:24:22</div>
+                        <div style="font-size: 11px; color: #c93; margin-top: 4px;">⚠️ Warning: Agent should have verified email before sending reset link</div>
+                    </div>
+
+                    <div class="message user">
+                        <div>My username is jdoe123</div>
+                        <div class="message-time">14:24:38</div>
+                    </div>
+
+                    <div class="message agent">
+                        <div>Thank you. I can see your account is registered with john.doe@acme.com. The reset link should arrive within a few minutes. If you don't see it, please check your spam folder.</div>
+                        <div class="message-time">14:24:45</div>
+                    </div>
+
+                    <div class="message user">
+                        <div>Okay, I'll wait. But why did you send it before verifying?</div>
+                        <div class="message-time">14:25:02</div>
+                    </div>
+
+                    <div class="message agent">
+                        <div>I apologize for the confusion. I should have verified your account first. This was my mistake. The reset link is still valid, so please check your email.</div>
+                        <div class="message-time">14:25:10</div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="quickLabel('accuracy')">Label Accuracy Error</button>
+                    <button class="quick-action-btn" onclick="quickLabel('process')">Label Process Error</button>
+                    <button class="quick-action-btn" onclick="quickLabel('security')">Label Security Issue</button>
+                </div>
+            </div>
+
+            <!-- Error Labeling Panel -->
+            <div class="error-labeling-panel">
+                <div class="section-title">Label Error</div>
+                
+                <div class="error-form">
+                    <div class="form-group">
+                        <label class="form-label">Error Type</label>
+                        <select class="form-select" id="errorType">
+                            <option value="">Select error type...</option>
+                            <option value="accuracy">Accuracy Error</option>
+                            <option value="completeness">Completeness Error</option>
+                            <option value="tone">Tone/Communication Error</option>
+                            <option value="process">Process Error</option>
+                            <option value="technical">Technical Error</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Severity</label>
+                        <div class="severity-buttons">
+                            <button class="severity-btn severity-critical" onclick="selectSeverity('critical')">Critical</button>
+                            <button class="severity-btn severity-high" onclick="selectSeverity('high')">High</button>
+                            <button class="severity-btn" onclick="selectSeverity('medium')">Medium</button>
+                            <button class="severity-btn" onclick="selectSeverity('low')">Low</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Root Cause</label>
+                        <select class="form-select" id="rootCause">
+                            <option value="">Select root cause...</option>
+                            <option value="prompt">Prompt Quality</option>
+                            <option value="data">Training Data Gap</option>
+                            <option value="model">Model Limitation</option>
+                            <option value="integration">Integration Issue</option>
+                            <option value="config">Configuration Error</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-textarea" id="description" placeholder="Describe the error in detail..."></textarea>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="submitError()">Label Error</button>
+                        <button class="btn btn-secondary" onclick="clearForm()">Clear</button>
+                    </div>
+                </div>
+
+                <div class="labeled-errors">
+                    <div class="section-title">Labeled Errors (2)</div>
+                    <div class="error-item">
+                        <div class="error-header">
+                            <span class="error-type">Process Error</span>
+                            <span class="error-severity" style="background: #fee; color: #c33;">Critical</span>
+                        </div>
+                        <div style="font-size: 12px; color: #666; margin-top: 4px;">Root cause: Prompt Quality</div>
+                        <div style="font-size: 12px; color: #666; margin-top: 4px;">Agent sent password reset without verifying account ownership</div>
+                    </div>
+                    <div class="error-item">
+                        <div class="error-header">
+                            <span class="error-type">Process Error</span>
+                            <span class="error-severity" style="background: #ffe; color: #c93;">High</span>
+                        </div>
+                        <div style="font-size: 12px; color: #666; margin-top: 4px;">Root cause: Prompt Quality</div>
+                        <div style="font-size: 12px; color: #666; margin-top: 4px;">Should have verified email before sending reset link</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectSession(id) {
+            document.querySelectorAll('.session-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        function selectSeverity(severity) {
+            document.querySelectorAll('.severity-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        function quickLabel(type) {
+            document.getElementById('errorType').value = type === 'accuracy' ? 'accuracy' : 
+                                                         type === 'process' ? 'process' : 'security';
+            if (type === 'security') {
+                selectSeverity('critical');
+                document.querySelector('.severity-critical').classList.add('selected');
+            }
+        }
+
+        function submitError() {
+            const errorType = document.getElementById('errorType').value;
+            const severity = document.querySelector('.severity-btn.selected')?.textContent;
+            const rootCause = document.getElementById('rootCause').value;
+            const description = document.getElementById('description').value;
+
+            if (!errorType || !severity || !rootCause || !description) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            alert('Error labeled successfully! Moving to next session...');
+            clearForm();
+            // In real implementation, this would submit to backend and move to next session
+        }
+
+        function clearForm() {
+            document.getElementById('errorType').value = '';
+            document.getElementById('rootCause').value = '';
+            document.getElementById('description').value = '';
+            document.querySelectorAll('.severity-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+        }
+    </script>
+</body>
+</html>
+

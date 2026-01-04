@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Expression Builder - Agent Evaluations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .panel h2 {
+            color: #2563eb;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .expression-builder {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .expression-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .expression-input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .result-panel {
+            margin-top: 20px;
+        }
+
+        .result-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 10px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .result-success {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .result-error {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .tool-pattern-selector {
+            margin-bottom: 15px;
+        }
+
+        .pattern-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .pattern-input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .matching-tools {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 6px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .tool-item {
+            padding: 8px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 4px;
+            border-left: 3px solid #2563eb;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tool-item:hover {
+            background: #eff6ff;
+        }
+
+        .templates-panel {
+            grid-column: 1 / -1;
+        }
+
+        .template-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .template-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .template-card:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .template-card h3 {
+            color: #2563eb;
+            font-size: 1em;
+            margin-bottom: 8px;
+        }
+
+        .template-card p {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .template-expression {
+            background: white;
+            padding: 8px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            color: #333;
+            margin-top: 8px;
+        }
+
+        .path-builder {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .path-item {
+            display: inline-block;
+            padding: 5px 10px;
+            margin: 3px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e5e7eb;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid #2563eb;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Dynamic Expression Builder</h1>
+            <p>Create custom evaluation expressions for agent session state with dynamic tool matching</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Expression Builder Panel -->
+            <div class="panel">
+                <h2>Expression Builder</h2>
+                <div class="expression-builder">
+                    <div class="alert alert-info">
+                        💡 <strong>Tip:</strong> Use pattern matching to work with dynamic tools. Example: <code>agentLoop.steps[?name matches /^IdentifyRecord/]</code>
+                    </div>
+
+                    <div class="tool-pattern-selector">
+                        <label><strong>Find Tools by Pattern:</strong></label>
+                        <input 
+                            type="text" 
+                            class="pattern-input" 
+                            id="toolPattern" 
+                            placeholder="e.g., IdentifyRecord* or *Record*"
+                        >
+                        <button class="btn btn-secondary" onclick="findMatchingTools()">Find Tools</button>
+                        <div id="matchingTools" class="matching-tools" style="display: none;"></div>
+                    </div>
+
+                    <label><strong>Expression:</strong></label>
+                    <textarea 
+                        class="expression-input" 
+                        id="expressionInput" 
+                        placeholder='Example: count(agentLoop.steps[?name matches /^IdentifyRecord/]) > 0'
+                    ></textarea>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="previewExpression()">Preview</button>
+                        <button class="btn btn-secondary" onclick="validateExpression()">Validate</button>
+                        <button class="btn btn-success" onclick="evaluateExpression()">Evaluate</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="panel">
+                <h2>Results</h2>
+                <div id="resultContainer">
+                    <div class="alert alert-info">
+                        Enter an expression and click Preview, Validate, or Evaluate to see results.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Templates Panel -->
+        <div class="panel templates-panel">
+            <h2>Expression Templates</h2>
+            <p style="color: #666; margin-bottom: 15px;">Click a template to use it in the expression builder</p>
+            <div id="templatesList" class="template-list">
+                <!-- Templates will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample session state (based on the JSON structure provided)
+        const sampleSessionState = {
+            "runs": [
+                {
+                    "runId": "f5afe1be-f274-4b2c-baf7-56f32f00e3ce",
+                    "index": 1,
+                    "topicName": "00TBSingleRecordSummary_16jQZ0000003BTZ",
+                    "startTimestamp": "2025-12-24T03:30:36.476Z",
+                    "endTimestamp": "2025-12-24T03:30:38.819Z",
+                    "durationMs": 2343,
+                    "messages": [
+                        {
+                            "message": "Summarize account Acme",
+                            "timestamp": "2025-12-24T03:30:38.818Z",
+                            "actorRole": "USER",
+                            "actorId": "",
+                            "type": "Input"
+                        },
+                        {
+                            "message": "Here's the summary for the account Acme...",
+                            "timestamp": "2025-12-24T03:30:38.818Z",
+                            "actorRole": "AGENT",
+                            "actorId": "",
+                            "type": "Output"
+                        }
+                    ]
+                }
+            ],
+            "agentLoop": {
+                "steps": [
+                    {
+                        "stepId": "574cd4b8-cbd9-49e1-a755-6cc11743a008",
+                        "index": 1,
+                        "type": "ACTION_STEP",
+                        "agentApiName": "",
+                        "name": "IdentifyRecordByName_179QZ0000008WCR",
+                        "input": '{"recordName":"Acme","objectApiName":"Account"}',
+                        "output": '{"searchResults":[{"sObjectInfo":{"apiName":"Account"}}]}',
+                        "startTimestamp": "2025-12-24T03:30:30.406Z",
+                        "endTimestamp": "2025-12-24T03:30:32.379Z",
+                        "durationMs": 1973
+                    },
+                    {
+                        "stepId": "e63b6ced-2de1-49b6-b3fc-8b14d0ca2a54",
+                        "index": 2,
+                        "type": "ACTION_STEP",
+                        "agentApiName": "",
+                        "name": "GetRecordDetails_179QZ0000008WCR",
+                        "input": '{"recordId":"001XX000003DVe0YAG"}',
+                        "output": '{"record":{"Name":"Acme Corp","Industry":"Technology"}}',
+                        "startTimestamp": "2025-12-24T03:30:32.500Z",
+                        "endTimestamp": "2025-12-24T03:30:34.200Z",
+                        "durationMs": 1700
+                    }
+                ]
+            }
+        };
+
+        // API Base URL (adjust if needed)
+        const API_BASE = '/api/evaluations/expressions';
+
+        // Load templates on page load
+        async function loadTemplates() {
+            try {
+                // In a real implementation, this would call the API
+                // For now, we'll use mock templates
+                const templates = [
+                    {
+                        name: "Tool Called Check",
+                        expression: "count(agentLoop.steps[?name == '{toolName}']) > 0",
+                        description: "Check if a specific tool was called",
+                        example: "count(agentLoop.steps[?name == 'IdentifyRecordByName_179QZ0000008WCR']) > 0"
+                    },
+                    {
+                        name: "Tool Pattern Match",
+                        expression: "count(agentLoop.steps[?name matches /{pattern}/]) > 0",
+                        description: "Check if any tool matching a pattern was called",
+                        example: "count(agentLoop.steps[?name matches /^IdentifyRecord/]) > 0"
+                    },
+                    {
+                        name: "Average Tool Duration",
+                        expression: "avg(agentLoop.steps[?type == 'ACTION_STEP'], durationMs) < {maxDuration}",
+                        description: "Check if average tool execution time is below threshold",
+                        example: "avg(agentLoop.steps[?type == 'ACTION_STEP'], durationMs) < 2000"
+                    },
+                    {
+                        name: "Tool Count Check",
+                        expression: "count(agentLoop.steps[?type == 'ACTION_STEP']) >= {minCount}",
+                        description: "Check if minimum number of tools were called",
+                        example: "count(agentLoop.steps[?type == 'ACTION_STEP']) >= 1"
+                    }
+                ];
+
+                const templatesList = document.getElementById('templatesList');
+                templatesList.innerHTML = templates.map(template => `
+                    <div class="template-card" onclick="useTemplate('${template.example.replace(/'/g, "\\'")}')">
+                        <h3>${template.name}</h3>
+                        <p>${template.description}</p>
+                        <div class="template-expression">${template.example}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading templates:', error);
+            }
+        }
+
+        function useTemplate(expression) {
+            document.getElementById('expressionInput').value = expression;
+        }
+
+        async function findMatchingTools() {
+            const pattern = document.getElementById('toolPattern').value;
+            if (!pattern) {
+                alert('Please enter a pattern');
+                return;
+            }
+
+            const matchingToolsDiv = document.getElementById('matchingTools');
+            matchingToolsDiv.style.display = 'block';
+            matchingToolsDiv.innerHTML = '<div class="loading"></div> Finding tools...';
+
+            try {
+                // In a real implementation, this would call the API
+                // For now, we'll simulate the matching
+                const steps = sampleSessionState.agentLoop.steps;
+                const regexPattern = pattern.replace(/\*/g, '.*');
+                const regex = new RegExp(regexPattern);
+                
+                const matchingTools = steps
+                    .filter(step => regex.test(step.name))
+                    .map(step => step.name);
+
+                if (matchingTools.length === 0) {
+                    matchingToolsDiv.innerHTML = '<div class="alert alert-info">No tools found matching the pattern.</div>';
+                } else {
+                    matchingToolsDiv.innerHTML = `
+                        <strong>Found ${matchingTools.length} matching tool(s):</strong>
+                        ${matchingTools.map(tool => `
+                            <div class="tool-item" onclick="insertToolName('${tool}')">${tool}</div>
+                        `).join('')}
+                    `;
+                }
+            } catch (error) {
+                matchingToolsDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        function insertToolName(toolName) {
+            const input = document.getElementById('expressionInput');
+            const cursorPos = input.selectionStart;
+            const textBefore = input.value.substring(0, cursorPos);
+            const textAfter = input.value.substring(cursorPos);
+            input.value = textBefore + toolName + textAfter;
+            input.focus();
+            input.setSelectionRange(cursorPos + toolName.length, cursorPos + toolName.length);
+        }
+
+        async function previewExpression() {
+            const expression = document.getElementById('expressionInput').value;
+            if (!expression) {
+                alert('Please enter an expression');
+                return;
+            }
+
+            await evaluateExpressionInternal(expression, 'preview');
+        }
+
+        async function validateExpression() {
+            const expression = document.getElementById('expressionInput').value;
+            if (!expression) {
+                alert('Please enter an expression');
+                return;
+            }
+
+            await evaluateExpressionInternal(expression, 'validate');
+        }
+
+        async function evaluateExpression() {
+            const expression = document.getElementById('expressionInput').value;
+            if (!expression) {
+                alert('Please enter an expression');
+                return;
+            }
+
+            await evaluateExpressionInternal(expression, 'evaluate');
+        }
+
+        async function evaluateExpressionInternal(expression, mode) {
+            const resultContainer = document.getElementById('resultContainer');
+            resultContainer.innerHTML = '<div class="loading"></div> Processing...';
+
+            try {
+                // In a real implementation, this would call the API
+                // For now, we'll use a simple client-side evaluation
+                // Note: This is a simplified version - the real implementation would use the Python evaluator
+                
+                // Simulate API call
+                const response = await fetch(`${API_BASE}/${mode}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        expression: expression,
+                        session_state: sampleSessionState
+                    })
+                }).catch(() => {
+                    // Fallback to client-side evaluation for demo
+                    return { ok: false };
+                });
+
+                let result;
+                if (response.ok) {
+                    result = await response.json();
+                } else {
+                    // Fallback: Simple client-side evaluation for demo
+                    result = evaluateExpressionClientSide(expression);
+                }
+
+                displayResult(result, mode);
+            } catch (error) {
+                resultContainer.innerHTML = `
+                    <div class="result-box result-error">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function evaluateExpressionClientSide(expression) {
+            // Very simplified client-side evaluation for demo purposes
+            // In production, this would always call the backend API
+            
+            const steps = sampleSessionState.agentLoop.steps;
+            
+            // Simple pattern matching for demo
+            if (expression.includes('count(agentLoop.steps[?type == \'ACTION_STEP\'])')) {
+                const count = steps.filter(s => s.type === 'ACTION_STEP').length;
+                return { success: true, result: count };
+            }
+            
+            if (expression.includes('count(agentLoop.steps[?name matches')) {
+                // Extract pattern
+                const match = expression.match(/\/\^?([^\/]+)/);
+                if (match) {
+                    const pattern = match[1];
+                    const regex = new RegExp(pattern);
+                    const count = steps.filter(s => regex.test(s.name)).length;
+                    return { success: true, result: count };
+                }
+            }
+            
+            return { success: false, error: 'Expression evaluation requires backend API. This is a demo fallback.' };
+        }
+
+        function displayResult(result, mode) {
+            const resultContainer = document.getElementById('resultContainer');
+            
+            if (result.success) {
+                const resultClass = mode === 'validate' && result.result?.valid === false 
+                    ? 'result-error' 
+                    : 'result-success';
+                
+                const resultValue = mode === 'preview' && result.result?.formatted
+                    ? result.result.formatted
+                    : JSON.stringify(result.result, null, 2);
+                
+                resultContainer.innerHTML = `
+                    <div class="alert alert-success">
+                        <strong>✓ Success!</strong> Expression evaluated successfully.
+                    </div>
+                    <div class="result-box ${resultClass}">
+                        <strong>Result:</strong><br>
+                        <pre>${resultValue}</pre>
+                    </div>
+                `;
+            } else {
+                resultContainer.innerHTML = `
+                    <div class="alert alert-error">
+                        <strong>✗ Error</strong>
+                    </div>
+                    <div class="result-box result-error">
+                        <strong>Error:</strong> ${result.error || 'Unknown error'}
+                    </div>
+                `;
+            }
+        }
+
+        // Load templates on page load
+        loadTemplates();
+    </script>
+</body>
+</html>
+

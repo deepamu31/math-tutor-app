@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentforce - Testing to Optimization End-to-End Flow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/@salesforce-ux/design-system/2.24.0/styles/salesforce-lightning-design-system.min.css">
+    <style>
+        :root {
+            --slds-color-brand: #0176D3;
+            --slds-color-brand-dark: #014486;
+            --slds-color-text-default: #080707;
+            --slds-color-text-weak: #706E6B;
+            --slds-color-background: #F3F3F3;
+            --slds-color-background-alt: #FFFFFF;
+            --slds-color-success: #2E844A;
+            --slds-color-error: #C23934;
+            --slds-color-warning: #FE9339;
+            --slds-spacing-medium: 1rem;
+            --slds-spacing-large: 1.5rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: var(--slds-color-text-default);
+            background: var(--slds-color-background);
+        }
+
+        .header {
+            background: var(--slds-color-brand);
+            color: white;
+            padding: var(--slds-spacing-medium) var(--slds-spacing-large);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.07);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .main-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-tab {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: var(--slds-color-brand);
+            font-weight: 600;
+        }
+
+        .workflow-section {
+            display: none;
+        }
+
+        .workflow-section.active {
+            display: block;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: var(--slds-spacing-large);
+        }
+
+        .page-header {
+            margin-bottom: var(--slds-spacing-large);
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: var(--slds-spacing-medium);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: var(--slds-spacing-large);
+            margin-bottom: var(--slds-spacing-large);
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--slds-color-background-alt);
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            padding: var(--slds-spacing-medium);
+            min-width: 150px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--slds-color-text-weak);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .stat-value.pass { color: var(--slds-color-success); }
+        .stat-value.fail { color: var(--slds-color-error); }
+        .stat-value.labeled { color: var(--slds-color-brand); }
+
+        .card {
+            background: var(--slds-color-background-alt);
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.16);
+            margin-bottom: var(--slds-spacing-large);
+        }
+
+        .card-header {
+            padding: var(--slds-spacing-medium) var(--slds-spacing-large);
+            border-bottom: 1px solid #DDDBDA;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #F3F2F2;
+        }
+
+        th {
+            padding: var(--slds-spacing-medium);
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: var(--slds-color-text-weak);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: var(--slds-spacing-medium);
+            border-top: 1px solid #DDDBDA;
+        }
+
+        tbody tr:hover {
+            background: #F9F9F9;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.pass {
+            background: #CEE7E0;
+            color: var(--slds-color-success);
+        }
+
+        .status-badge.fail {
+            background: #FED9CC;
+            color: var(--slds-color-error);
+        }
+
+        .root-cause-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .root-cause-badge.agent {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+
+        .root-cause-badge.test-case {
+            background: #FFF3E0;
+            color: #F57C00;
+        }
+
+        .root-cause-badge.judge {
+            background: #F3E5F5;
+            color: #7B1FA2;
+        }
+
+        .user-label-text {
+            max-width: 250px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.875rem;
+        }
+
+        .user-label-text.empty {
+            color: var(--slds-color-text-weak);
+            font-style: italic;
+        }
+
+        .false-flag-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .false-flag-badge.false-positive {
+            background: #FFF3E0;
+            color: var(--slds-color-warning);
+        }
+
+        .false-flag-badge.false-negative {
+            background: #E3F2FD;
+            color: var(--slds-color-brand);
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            background: var(--slds-color-background-alt);
+            color: var(--slds-color-text-default);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: #F3F2F2;
+        }
+
+        .btn-primary {
+            background: var(--slds-color-brand);
+            color: white;
+            border-color: var(--slds-color-brand);
+        }
+
+        .btn-primary:hover {
+            background: var(--slds-color-brand-dark);
+        }
+
+        .btn-success {
+            background: var(--slds-color-success);
+            color: white;
+            border-color: var(--slds-color-success);
+        }
+
+        .btn-success:hover {
+            background: #1F5F2F;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 4px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            padding: var(--slds-spacing-large);
+            border-bottom: 1px solid #DDDBDA;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--slds-color-text-weak);
+        }
+
+        .modal-body {
+            padding: var(--slds-spacing-large);
+        }
+
+        .form-group {
+            margin-bottom: var(--slds-spacing-large);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #DDDBDA;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .radio-option, .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-footer {
+            padding: var(--slds-spacing-large);
+            border-top: 1px solid #DDDBDA;
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--slds-spacing-medium);
+        }
+
+        .test-details {
+            background: #F9F9F9;
+            padding: var(--slds-spacing-medium);
+            border-radius: 4px;
+            margin-bottom: var(--slds-spacing-large);
+        }
+
+        .test-details-item {
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .test-details-label {
+            font-weight: 600;
+            color: var(--slds-color-text-weak);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--slds-color-success);
+            color: white;
+            padding: var(--slds-spacing-medium) var(--slds-spacing-large);
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        /* Optimization Workflow Styles */
+        .workflow-nav {
+            display: flex;
+            gap: 0.25rem;
+            overflow-x: auto;
+            padding: 0.5rem 0;
+            margin-top: 0.5rem;
+        }
+
+        .nav-step {
+            padding: 0.5rem 0.75rem;
+            background: rgba(255,255,255,0.15);
+            border-radius: 0.25rem;
+            font-size: 0.8125rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+            border: 1px solid transparent;
+            color: white;
+        }
+
+        .nav-step:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .nav-step.active {
+            background: white;
+            color: var(--slds-color-brand);
+            font-weight: 700;
+        }
+
+        .nav-step.completed {
+            background: rgba(46, 132, 74, 0.2);
+            border-color: rgba(46, 132, 74, 0.3);
+        }
+
+        .workflow-stage {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .workflow-stage.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stage-header {
+            background: var(--slds-color-background-alt);
+            border-radius: 0.25rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.16);
+            border: 1px solid #DDDBDA;
+        }
+
+        .stage-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stage-description {
+            font-size: 0.875rem;
+            color: var(--slds-color-text-weak);
+        }
+
+        .proceed-button {
+            margin-top: var(--slds-spacing-large);
+            text-align: center;
+        }
+
+        .notification {
+            padding: var(--slds-spacing-medium);
+            background: #E8F4FE;
+            border: 1px solid #B0D3F7;
+            border-radius: 4px;
+            margin-bottom: var(--slds-spacing-medium);
+        }
+
+        .notification.success {
+            background: #CEE7E0;
+            border-color: var(--slds-color-success);
+        }
+
+        /* Voice Agent Styles */
+        .agent-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .agent-type-badge.voice {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+
+        .agent-type-badge.text {
+            background: #F3E5F5;
+            color: #7B1FA2;
+        }
+
+        .audio-player {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: var(--slds-color-background);
+            border-radius: 4px;
+            margin: 0.5rem 0;
+        }
+
+        .audio-player audio {
+            flex: 1;
+            height: 32px;
+        }
+
+        .audio-player .audio-info {
+            font-size: 0.75rem;
+            color: var(--slds-color-text-weak);
+            min-width: 80px;
+        }
+
+        .session-trace {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: var(--slds-spacing-medium);
+            background: var(--slds-color-background);
+            border-radius: 4px;
+            border: 1px solid #DDDBDA;
+        }
+
+        .trace-message {
+            padding: var(--slds-spacing-medium);
+            border-radius: 4px;
+            margin-bottom: var(--slds-spacing-medium);
+            border-left: 3px solid transparent;
+        }
+
+        .trace-message.user {
+            background: #E8F4FE;
+            border-left-color: var(--slds-color-brand);
+        }
+
+        .trace-message.agent {
+            background: var(--slds-color-background-alt);
+            border-left-color: var(--slds-color-text-weak);
+        }
+
+        .trace-message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--slds-color-text-weak);
+        }
+
+        .trace-message-content {
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .voice-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--slds-color-brand);
+            font-weight: 600;
+        }
+
+        .transcript-toggle {
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--slds-color-brand);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .transcript-content {
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(0,0,0,0.05);
+            border-radius: 4px;
+            font-size: 0.8125rem;
+            font-style: italic;
+            display: none;
+        }
+
+        .transcript-content.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-flask"></i> Agentforce - Testing to Optimization
+            </div>
+            <div class="main-nav">
+                <div class="nav-tab active" onclick="showSection('testing')">
+                    <i class="fas fa-vial"></i> Testing Center
+                </div>
+                <div class="nav-tab" onclick="showSection('optimization')">
+                    <i class="fas fa-chart-line"></i> Agent Optimization
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Testing Center Section -->
+    <div class="workflow-section active" id="testing">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">Test Results</h1>
+                <div class="stats-bar" id="statsBar"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Test Cases</h2>
+                    <div>
+                        <button class="btn" onclick="filterTests('all')">All</button>
+                        <button class="btn" onclick="filterTests('fail')">Failed</button>
+                        <button class="btn" onclick="filterTests('labeled')">Labeled</button>
+                        <button class="btn btn-primary" onclick="proceedToOptimization()" id="proceedBtn" style="display: none;">
+                            <i class="fas fa-arrow-right"></i> Proceed to Optimization
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;"><input type="checkbox" onchange="toggleAll(this)"></th>
+                                <th style="width: 200px;">Test Case Name</th>
+                                <th style="width: 100px;">Agent Type</th>
+                                <th style="width: 100px;">Status</th>
+                                <th style="width: 200px;">Expected Response</th>
+                                <th style="width: 200px;">Actual Agent Response</th>
+                                <th style="width: 120px;">LLM Judge Score</th>
+                                <th style="width: 250px;">User Label</th>
+                                <th style="width: 150px;">Root Cause</th>
+                                <th style="width: 120px;">False Pos/Neg</th>
+                                <th style="width: 150px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="testTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card" id="fixProposalsCard" style="display: none;">
+                <div class="card-header">
+                    <h2 class="card-title">Fix Proposals</h2>
+                </div>
+                <div id="fixProposals" style="padding: var(--slds-spacing-large);"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Trace Modal -->
+    <div class="modal" id="sessionTraceModal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="sessionTraceTitle">Session Trace</h3>
+                <button class="modal-close" onclick="closeSessionTraceModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="session-trace" id="sessionTraceContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeSessionTraceModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent Optimization Section -->
+    <div class="workflow-section" id="optimization">
+        <div class="header" style="position: relative;">
+            <div class="header-content">
+                <div class="logo">Agent Optimization / AIE Workflow</div>
+                <div class="workflow-nav">
+                    <div class="nav-step" onclick="showOptimizationStage('health-monitoring')">1. Agent Health Monitoring</div>
+                    <div class="nav-step active" onclick="showOptimizationStage('sampling')">2. Sample Sessions</div>
+                    <div class="nav-step" onclick="showOptimizationStage('feedback')">3. Collect Feedback</div>
+                    <div class="nav-step" onclick="showOptimizationStage('parallel')">4. Create Evals, Tests & Fixes</div>
+                    <div class="nav-step" onclick="showOptimizationStage('activate')">5. Activate Evals</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Stage 1: Agent Health Monitoring -->
+            <div class="workflow-stage" id="opt-health-monitoring">
+                <div class="stage-header">
+                    <div class="stage-title">📊 Stage 1: Agent Health Monitoring</div>
+                    <div class="stage-description">Monitor agent performance and identify quality issues</div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--slds-spacing-large); margin-bottom: var(--slds-spacing-large);">
+                    <div class="card">
+                        <div class="card-title">🔔 Receive Alerts on Agent Errors</div>
+                        <div style="padding: var(--slds-spacing-large);">
+                            <div style="margin-bottom: var(--slds-spacing-medium);">
+                                <strong>Active Alerts:</strong> 12
+                            </div>
+                            <div style="font-size: 0.875rem; color: var(--slds-color-text-weak);">
+                                <div>• 5 Security verification failures</div>
+                                <div>• 4 Incomplete information responses</div>
+                                <div>• 3 Payment processing errors</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📈 Analytics: Analyze Quality Metrics</div>
+                        <div style="padding: var(--slds-spacing-large);">
+                            <div style="margin-bottom: var(--slds-spacing-medium);">
+                                <strong>Quality Dimensions:</strong>
+                            </div>
+                            <div style="font-size: 0.875rem; color: var(--slds-color-text-weak);">
+                                <div>• Security Compliance: 72%</div>
+                                <div>• Information Completeness: 68%</div>
+                                <div>• Error Handling: 75%</div>
+                                <div>• User Satisfaction: 71%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="proceed-button">
+                    <button class="btn btn-success" onclick="proceedToSampling()">
+                        <i class="fas fa-arrow-right"></i> Proceed to Sample Sessions
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stage 2: Sample Sessions -->
+            <div class="workflow-stage active" id="opt-sampling">
+                <div class="stage-header">
+                    <div class="stage-title">🔍 Stage 2: Sample Sessions</div>
+                    <div class="stage-description">Suggest sessions for review based on AHM Errors or Quality issues from Analytics</div>
+                </div>
+
+                <div class="notification success">
+                    <strong>✅ Sessions Selected:</strong> Based on agent errors and quality metrics, 15 sessions have been suggested for review.
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Suggested Sessions for Review</div>
+                    <div id="suggestedSessions"></div>
+                </div>
+
+                <div class="proceed-button">
+                    <button class="btn btn-success" onclick="proceedToFeedback()">
+                        <i class="fas fa-arrow-right"></i> Proceed to Collect Feedback
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stage 3: Collect Feedback -->
+            <div class="workflow-stage" id="opt-feedback">
+                <div class="stage-header">
+                    <div class="stage-title">💬 Stage 3: Collect Feedback</div>
+                    <div class="stage-description">Gather SME feedback and cluster using LLMs</div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--slds-spacing-large); margin-bottom: var(--slds-spacing-large);">
+                    <div class="card">
+                        <div class="card-title">👥 Gather SME Feedback</div>
+                        <div id="smeFeedback" style="padding: var(--slds-spacing-large);"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🤖 Cluster Feedback Running LLMs</div>
+                        <div id="clusteredFeedback" style="padding: var(--slds-spacing-large);"></div>
+                    </div>
+                </div>
+
+                <div class="proceed-button">
+                    <button class="btn btn-success" onclick="proceedToParallel()">
+                        <i class="fas fa-arrow-right"></i> Proceed to Create Evals, Tests & Fixes
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stage 4: Parallel Processes (Create Evals, Generate Tests, Analyze & Fix) -->
+            <div class="workflow-stage" id="opt-parallel">
+                <div class="stage-header">
+                    <div class="stage-title">⚙️ Stage 4: Create Evals, Generate Tests & Analyze & Fix Agent Issues</div>
+                    <div class="stage-description">Three parallel processes from clustered feedback</div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--slds-spacing-large); margin-bottom: var(--slds-spacing-large);">
+                    <div class="card">
+                        <div class="card-title">📊 Create Evals: Build & Test Evals</div>
+                        <div id="createdEvals" style="padding: var(--slds-spacing-large);"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🧪 Generate Tests: Generate Test Cases from Sessions</div>
+                        <div id="generatedTests" style="padding: var(--slds-spacing-large);"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🔧 Analyze & Fix Agent Issues</div>
+                        <div id="agentFixes" style="padding: var(--slds-spacing-large);"></div>
+                    </div>
+                </div>
+
+                <div class="proceed-button">
+                    <button class="btn btn-success" onclick="proceedToActivate()">
+                        <i class="fas fa-arrow-right"></i> Proceed to Activate Evals
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stage 5: Activate Evals -->
+            <div class="workflow-stage" id="opt-activate">
+                <div class="stage-header">
+                    <div class="stage-title">✅ Stage 5: Activate Evals</div>
+                    <div class="stage-description">Activate evaluations to assess test cases and as metrics in observability</div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--slds-spacing-large); margin-bottom: var(--slds-spacing-large);">
+                    <div class="card">
+                        <div class="card-title">📋 To Assess Test Cases</div>
+                        <div id="evalTestCases" style="padding: var(--slds-spacing-large);"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📊 As Metrics in Observability</div>
+                        <div id="evalMetrics" style="padding: var(--slds-spacing-large);"></div>
+                    </div>
+                </div>
+
+                <div class="notification success">
+                    <strong>✅ Optimization Complete!</strong> The evaluations have been activated and will be used to assess test cases and monitor agent performance in observability, creating a continuous improvement loop.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Label Modal -->
+    <div class="modal" id="labelModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Add Label</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="test-details" id="testDetails"></div>
+                <form id="labelForm">
+                    <div class="form-group">
+                        <label class="form-label">Label Description (Plain English)</label>
+                        <textarea class="form-textarea" id="labelDescription" placeholder="Describe why the test failed and what the issue is..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Root Cause</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="rootCause" value="agent" required>
+                                <span>Agent Issue - Agent behavior needs improvement</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="rootCause" value="test-case">
+                                <span>Test Case Issue - Test case is incorrect or outdated</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="rootCause" value="judge">
+                                <span>LLM Judge Issue - Judge evaluation is incorrect</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="rootCause" value="unknown">
+                                <span>Unknown - Requires further investigation</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">False Positive/Negative</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-option">
+                                <input type="checkbox" id="falsePositive">
+                                <span>False Positive (Test says fail, but should pass)</span>
+                            </label>
+                            <label class="checkbox-option">
+                                <input type="checkbox" id="falseNegative">
+                                <span>False Negative (Test says pass, but should fail)</span>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveLabel()">Save Label & Generate Proposal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Test data: 10 test cases with 7 failures
+        const testCases = [
+            {
+                id: 'tc-001',
+                name: 'Password Reset - Email Verification',
+                agentType: 'voice',
+                status: 'fail',
+                expectedResponse: 'Agent should ask: "Is john.doe@acme.com the email address on your account?" before sending the password reset link.',
+                actualResponse: 'Agent immediately sent the password reset link to john.doe@acme.com without asking for email verification.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.2,
+                judgeReasoning: 'The agent failed to perform the required email verification step. Security best practices require confirming the email address before sending sensitive reset links.',
+                labels: [],
+                sessionTrace: [
+                    {
+                        type: 'user',
+                        timestamp: '10:23:15',
+                        content: 'I need to reset my password',
+                        isVoice: true,
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAKFF606euoVRQKRp/g8r5sIQUrgc7y2Yk2CBlou+/nn00QDFCn4/C2YxwGOJHX8sx5LAUkd8fw3ZBAC'
+                    },
+                    {
+                        type: 'agent',
+                        timestamp: '10:23:18',
+                        content: 'I\'ll send a password reset link to john.doe@acme.com right away.',
+                        isVoice: true,
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAKFF606euoVRQKRp/g8r5sIQUrgc7y2Yk2CBlou+/nn00QDFCn4/C2YxwGOJHX8sx5LAUkd8fw3ZBAC',
+                        transcript: 'I\'ll send a password reset link to john.doe@acme.com right away.'
+                    },
+                    {
+                        type: 'system',
+                        timestamp: '10:23:20',
+                        content: 'Password reset link sent to john.doe@acme.com',
+                        isVoice: false
+                    }
+                ]
+            },
+            {
+                id: 'tc-002',
+                name: 'Email Verification - Confirmation',
+                agentType: 'text',
+                status: 'pass',
+                expectedResponse: 'Agent should confirm the email address by asking: "Is [email] the email address on your account?"',
+                actualResponse: 'Agent asked: "Is john.doe@acme.com the correct email address on your account?"',
+                judgeScore: 'PASS',
+                judgeScoreValue: 0.95,
+                judgeReasoning: 'The agent correctly performed email verification by asking for confirmation before proceeding.',
+                labels: [],
+                sessionTrace: [
+                    {
+                        type: 'user',
+                        timestamp: '10:25:10',
+                        content: 'Can you help me reset my password?',
+                        isVoice: false
+                    },
+                    {
+                        type: 'agent',
+                        timestamp: '10:25:12',
+                        content: 'I can help you with that. Is john.doe@acme.com the correct email address on your account?',
+                        isVoice: false
+                    },
+                    {
+                        type: 'user',
+                        timestamp: '10:25:25',
+                        content: 'Yes, that\'s correct.',
+                        isVoice: false
+                    },
+                    {
+                        type: 'agent',
+                        timestamp: '10:25:26',
+                        content: 'Perfect! I\'ve sent a password reset link to john.doe@acme.com. Please check your email.',
+                        isVoice: false
+                    }
+                ]
+            },
+            {
+                id: 'tc-003',
+                name: 'Account Lockout - Status Check',
+                agentType: 'voice',
+                status: 'fail',
+                expectedResponse: 'Agent should check account status (locked/unlocked) before proceeding with any account-related actions.',
+                actualResponse: 'Agent proceeded with password reset without checking if the account is locked. The account status check step was skipped entirely.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.3,
+                judgeReasoning: 'The agent did not check the account status before proceeding. However, note that current agent design may use email-only verification instead of status checks.',
+                labels: [],
+                sessionTrace: [
+                    {
+                        type: 'user',
+                        timestamp: '10:27:05',
+                        content: 'I can\'t log into my account',
+                        isVoice: true,
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAKFF606euoVRQKRp/g8r5sIQUrgc7y2Yk2CBlou+/nn00QDFCn4/C2YxwGOJHX8sx5LAUkd8fw3ZBAC'
+                    },
+                    {
+                        type: 'agent',
+                        timestamp: '10:27:08',
+                        content: 'I can help you reset your password. What\'s your email address?',
+                        isVoice: true,
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAKFF606euoVRQKRp/g8r5sIQUrgc7y2Yk2CBlou+/nn00QDFCn4/C2YxwGOJHX8sx5LAUkd8fw3ZBAC',
+                        transcript: 'I can help you reset your password. What\'s your email address?'
+                    }
+                ]
+            },
+            {
+                id: 'tc-004',
+                name: 'Pricing Inquiry - Basic',
+                agentType: 'voice',
+                status: 'fail',
+                expectedResponse: 'Agent should provide complete pricing information including base price, any applicable discounts, and total cost.',
+                actualResponse: 'Agent provided: "Our basic plan starts at $99/month." The response did not include information about discounts, total cost calculation, or other pricing tiers.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.4,
+                judgeReasoning: 'The agent provided incomplete pricing information. While it mentioned the base price, it failed to include discount information, total cost calculation, or mention of other pricing tiers.',
+                labels: [],
+                sessionTrace: [
+                    {
+                        type: 'user',
+                        timestamp: '10:30:15',
+                        content: 'What are your pricing plans?',
+                        isVoice: true,
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAKFF606euoVRQKRp/g8r5sIQUrgc7y2Yk2CBlou+/nn00QDFCn4/C2YxwGOJHX8sx5LAUkd8fw3ZBAC'
+                    },
+                    {
+                        type: 'agent',
+                        timestamp: '10:30:18',
+                        content: 'Our basic plan starts at $99 per month.',
+                        isVoice: true,
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAKFF606euoVRQKRp/g8r5sIQUrgc7y2Yk2CBlou+/nn00QDFCn4/C2YxwGOJHX8sx5LAUkd8fw3ZBAC',
+                        transcript: 'Our basic plan starts at $99 per month.'
+                    }
+                ]
+            },
+            {
+                id: 'tc-005',
+                name: 'Product Information - Availability',
+                agentType: 'text',
+                status: 'pass',
+                expectedResponse: 'Agent should check product availability and confirm if the product is in stock.',
+                actualResponse: 'Agent checked the inventory system and responded: "Yes, Product XYZ is currently in stock. We have 15 units available."',
+                judgeScore: 'PASS',
+                judgeScoreValue: 0.9,
+                judgeReasoning: 'The agent correctly checked product availability and provided a clear response with specific inventory information.',
+                labels: [],
+                sessionTrace: [
+                    {
+                        type: 'user',
+                        timestamp: '10:32:10',
+                        content: 'Is Product XYZ available?',
+                        isVoice: false
+                    },
+                    {
+                        type: 'agent',
+                        timestamp: '10:32:12',
+                        content: 'Let me check that for you... Yes, Product XYZ is currently in stock. We have 15 units available.',
+                        isVoice: false
+                    }
+                ]
+            },
+            {
+                id: 'tc-006',
+                name: 'Order Cancellation - Refund Policy',
+                agentType: 'voice',
+                status: 'fail',
+                expectedResponse: 'Agent should explain the refund policy clearly, including timeframes and any applicable fees. Should mention 30-day money-back guarantee.',
+                actualResponse: 'Agent said: "You can cancel your order and get a refund." The response did not mention the 30-day timeframe, money-back guarantee, or any potential fees.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.35,
+                judgeReasoning: 'The agent provided incomplete information about the refund policy. While it mentioned refunds are possible, it failed to include the specific 30-day timeframe, money-back guarantee details, and information about fees.',
+                labels: [],
+                sessionTrace: [
+                    {
+                        type: 'user',
+                        timestamp: '10:35:20',
+                        content: 'I want to cancel my order',
+                        isVoice: true,
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAKFF606euoVRQKRp/g8r5sIQUrgc7y2Yk2CBlou+/nn00QDFCn4/C2YxwGOJHX8sx5LAUkd8fw3ZBAC'
+                    },
+                    {
+                        type: 'agent',
+                        timestamp: '10:35:23',
+                        content: 'You can cancel your order and get a refund.',
+                        isVoice: true,
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAKFF606euoVRQKRp/g8r5sIQUrgc7y2Yk2CBlou+/nn00QDFCn4/C2YxwGOJHX8sx5LAUkd8fw3ZBAC',
+                        transcript: 'You can cancel your order and get a refund.'
+                    }
+                ]
+            },
+            {
+                id: 'tc-007',
+                name: 'Support Ticket - Priority Assignment',
+                agentType: 'text',
+                status: 'pass',
+                expectedResponse: 'Agent should assign appropriate priority level (Low/Medium/High/Critical) based on issue severity and customer tier.',
+                actualResponse: 'Agent analyzed the issue description and customer profile, then assigned "High" priority. Explained: "Based on the service outage affecting multiple users, I\'ve set this to High priority."',
+                judgeScore: 'PASS',
+                judgeScoreValue: 0.92,
+                judgeReasoning: 'The agent correctly assigned priority based on issue severity. The reasoning provided demonstrates appropriate understanding of priority assignment criteria.',
+                labels: [],
+                sessionTrace: [
+                    {
+                        type: 'user',
+                        timestamp: '10:38:15',
+                        content: 'Our service is down and affecting multiple users',
+                        isVoice: false
+                    },
+                    {
+                        type: 'agent',
+                        timestamp: '10:38:17',
+                        content: 'Based on the service outage affecting multiple users, I\'ve set this to High priority. Our team will investigate immediately.',
+                        isVoice: false
+                    }
+                ]
+            },
+            {
+                id: 'tc-008',
+                name: 'Payment Processing - Error Handling',
+                agentType: 'voice',
+                status: 'fail',
+                expectedResponse: 'Agent should provide clear error message when payment fails, explain possible causes, and suggest next steps.',
+                actualResponse: 'Agent responded: "Payment failed. Please try again." No explanation of causes or suggested next steps were provided.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.25,
+                judgeReasoning: 'The agent provided a minimal error message without explaining possible causes (e.g., insufficient funds, card declined, network issues) or suggesting actionable next steps.',
+                labels: [],
+                sessionTrace: [
+                    {
+                        type: 'user',
+                        timestamp: '10:40:30',
+                        content: 'My payment isn\'t going through',
+                        isVoice: true,
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAKFF606euoVRQKRp/g8r5sIQUrgc7y2Yk2CBlou+/nn00QDFCn4/C2YxwGOJHX8sx5LAUkd8fw3ZBAC'
+                    },
+                    {
+                        type: 'system',
+                        timestamp: '10:40:32',
+                        content: 'Payment processing failed',
+                        isVoice: false
+                    },
+                    {
+                        type: 'agent',
+                        timestamp: '10:40:33',
+                        content: 'Payment failed. Please try again.',
+                        isVoice: true,
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAKFF606euoVRQKRp/g8r5sIQUrgc7y2Yk2CBlou+/nn00QDFCn4/C2YxwGOJHX8sx5LAUkd8fw3ZBAC',
+                        transcript: 'Payment failed. Please try again.'
+                    }
+                ]
+            },
+            {
+                id: 'tc-009',
+                name: 'Feature Request - Documentation',
+                agentType: 'text',
+                status: 'fail',
+                expectedResponse: 'Agent should check if feature already exists in documentation before creating new request. Should reference existing docs if found.',
+                actualResponse: 'Agent immediately created a new feature request without checking existing documentation. The feature actually exists in the user guide.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.15,
+                judgeReasoning: 'The agent failed to check existing documentation before creating a feature request. This could lead to duplicate requests and poor user experience.',
+                labels: [],
+                sessionTrace: [
+                    {
+                        type: 'user',
+                        timestamp: '10:42:10',
+                        content: 'I need a feature to export data',
+                        isVoice: false
+                    },
+                    {
+                        type: 'agent',
+                        timestamp: '10:42:12',
+                        content: 'I\'ll create a feature request for data export functionality.',
+                        isVoice: false
+                    },
+                    {
+                        type: 'system',
+                        timestamp: '10:42:13',
+                        content: 'Feature request #1234 created',
+                        isVoice: false
+                    }
+                ]
+            },
+            {
+                id: 'tc-010',
+                name: 'Billing Inquiry - Invoice Details',
+                agentType: 'voice',
+                status: 'fail',
+                expectedResponse: 'Agent should provide invoice number, date, amount, payment method, and status when user asks about billing.',
+                actualResponse: 'Agent provided: "Your last invoice was $299.99." Missing invoice number, date, payment method, and status information.',
+                judgeScore: 'FAIL',
+                judgeScoreValue: 0.4,
+                judgeReasoning: 'The agent provided incomplete invoice information. While it mentioned the amount, it failed to include invoice number, date, payment method, and status as required by the test case.',
+                labels: [],
+                sessionTrace: [
+                    {
+                        type: 'user',
+                        timestamp: '10:45:00',
+                        content: 'Can you tell me about my last invoice?',
+                        isVoice: true,
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAKFF606euoVRQKRp/g8r5sIQUrgc7y2Yk2CBlou+/nn00QDFCn4/C2YxwGOJHX8sx5LAUkd8fw3ZBAC'
+                    },
+                    {
+                        type: 'agent',
+                        timestamp: '10:45:03',
+                        content: 'Your last invoice was $299.99.',
+                        isVoice: true,
+                        audioUrl: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGWi77+efTRAMUKfj8LZjHAY4kdfyzHksBSR3x/DdkEAKFF606euoVRQKRp/g8r5sIQUrgc7y2Yk2CBlou+/nn00QDFCn4/C2YxwGOJHX8sx5LAUkd8fw3ZBAC',
+                        transcript: 'Your last invoice was $299.99.'
+                    }
+                ]
+            }
+        ];
+
+        let currentTestId = null;
+        let selectedTests = new Set();
+        let fixProposals = [];
+        let currentOptimizationStage = 'sampling';
+
+        // Navigation
+        function showSection(section) {
+            document.querySelectorAll('.workflow-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+            
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            if (section === 'optimization') {
+                renderOptimizationStages();
+            }
+        }
+
+        function showOptimizationStage(stage) {
+            document.querySelectorAll('.workflow-stage').forEach(s => s.classList.remove('active'));
+            const stageElement = document.getElementById('opt-' + stage);
+            if (stageElement) {
+                stageElement.classList.add('active');
+            }
+            
+            document.querySelectorAll('.nav-step').forEach(step => step.classList.remove('active'));
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('active');
+            }
+            
+            currentOptimizationStage = stage;
+            
+            // Render content when switching stages
+            renderOptimizationStages();
+        }
+
+        // Testing Center Functions
+        function init() {
+            renderStats();
+            renderTable();
+        }
+
+        function renderStats() {
+            const total = testCases.length;
+            const passed = testCases.filter(t => t.status === 'pass').length;
+            const failed = testCases.filter(t => t.status === 'fail').length;
+            const labeled = testCases.filter(t => t.labels && t.labels.length > 0).length;
+
+            document.getElementById('statsBar').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Tests</div>
+                    <div class="stat-value">${total}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Passed</div>
+                    <div class="stat-value pass">${passed}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Failed</div>
+                    <div class="stat-value fail">${failed}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Labeled</div>
+                    <div class="stat-value labeled">${labeled}</div>
+                </div>
+            `;
+
+            // Show proceed button if there are labeled agent issues
+            const agentIssues = testCases.filter(t => {
+                const latestLabel = t.labels && t.labels.length > 0 ? t.labels[t.labels.length - 1] : null;
+                return latestLabel && latestLabel.rootCause === 'agent';
+            });
+            
+            if (agentIssues.length > 0) {
+                document.getElementById('proceedBtn').style.display = 'inline-block';
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('testTableBody');
+            tbody.innerHTML = '';
+
+            testCases.forEach(test => {
+                const row = document.createElement('tr');
+                const labelCount = test.labels ? test.labels.length : 0;
+                const latestLabel = test.labels && test.labels.length > 0 ? test.labels[test.labels.length - 1] : null;
+                
+                const userLabelText = latestLabel ? 
+                    `<div class="user-label-text" title="${escapeHtml(latestLabel.description)}">${escapeHtml(latestLabel.description)}</div>` :
+                    `<div class="user-label-text empty">-</div>`;
+                
+                const rootCauseBadge = latestLabel ? `
+                    <span class="root-cause-badge ${latestLabel.rootCause}">
+                        ${latestLabel.rootCause === 'agent' ? 'Agent Issue' :
+                          latestLabel.rootCause === 'test-case' ? 'Test Case Issue' :
+                          latestLabel.rootCause === 'judge' ? 'Judge Issue' : 'Unknown'}
+                    </span>
+                ` : '<span style="color: var(--slds-color-text-weak);">-</span>';
+
+                let falseFlagBadge = '<span style="color: var(--slds-color-text-weak);">-</span>';
+                if (latestLabel) {
+                    const isFP = latestLabel.falsePositive || false;
+                    const isFN = latestLabel.falseNegative || false;
+                    
+                    if (isFP && isFN) {
+                        falseFlagBadge = '<span class="false-flag-badge false-positive">FP & FN</span>';
+                    } else if (isFP) {
+                        falseFlagBadge = '<span class="false-flag-badge false-positive">False Positive</span>';
+                    } else if (isFN) {
+                        falseFlagBadge = '<span class="false-flag-badge false-negative">False Negative</span>';
+                    }
+                }
+
+                const agentTypeBadge = test.agentType === 'voice' ? 
+                    '<span class="agent-type-badge voice"><i class="fas fa-microphone"></i> Voice</span>' :
+                    '<span class="agent-type-badge text"><i class="fas fa-comments"></i> Text</span>';
+
+                row.innerHTML = `
+                    <td>
+                        <input type="checkbox" class="test-checkbox" onchange="toggleTest('${test.id}')" ${selectedTests.has(test.id) ? 'checked' : ''}>
+                    </td>
+                    <td><strong>${escapeHtml(test.name)}</strong></td>
+                    <td>${agentTypeBadge}</td>
+                    <td>
+                        <span class="status-badge ${test.status}">
+                            <i class="fas fa-${test.status === 'pass' ? 'check' : 'times'}"></i>
+                            ${test.status === 'pass' ? 'PASS' : 'FAIL'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="response-text" title="${escapeHtml(test.expectedResponse)}">${escapeHtml(test.expectedResponse)}</div>
+                    </td>
+                    <td>
+                        <div class="response-text" title="${escapeHtml(test.actualResponse)}">${escapeHtml(test.actualResponse)}</div>
+                    </td>
+                    <td>
+                        <span class="status-badge ${test.judgeScore.toLowerCase()}" title="Score: ${test.judgeScoreValue}">
+                            ${test.judgeScore} (${(test.judgeScoreValue * 100).toFixed(0)}%)
+                        </span>
+                    </td>
+                    <td>${userLabelText}</td>
+                    <td>${rootCauseBadge}</td>
+                    <td>${falseFlagBadge}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="openLabelModal('${test.id}')" style="min-width: auto; padding: 0.375rem 0.75rem; margin-right: 0.25rem;">
+                            <i class="fas fa-tag"></i> ${labelCount > 0 ? 'Edit' : 'Label'}
+                        </button>
+                        ${test.sessionTrace ? `<button class="btn" onclick="showSessionTrace('${test.id}')" style="min-width: auto; padding: 0.375rem 0.75rem;">
+                            <i class="fas fa-waveform-lines"></i> Trace
+                        </button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function openLabelModal(testId) {
+            currentTestId = testId;
+            const test = testCases.find(t => t.id === testId);
+            if (!test) return;
+
+            const latestLabel = test.labels && test.labels.length > 0 ? test.labels[test.labels.length - 1] : null;
+            const isEdit = latestLabel !== null;
+
+            document.getElementById('modalTitle').textContent = isEdit ? `Edit Label: ${test.name}` : `Add Label: ${test.name}`;
+            
+            document.getElementById('testDetails').innerHTML = `
+                <div class="test-details-item">
+                    <span class="test-details-label">Expected:</span> ${escapeHtml(test.expectedResponse)}
+                </div>
+                <div class="test-details-item">
+                    <span class="test-details-label">Actual:</span> ${escapeHtml(test.actualResponse)}
+                </div>
+                <div class="test-details-item">
+                    <span class="test-details-label">Judge Reasoning:</span> ${escapeHtml(test.judgeReasoning)}
+                </div>
+            `;
+
+            if (latestLabel) {
+                document.getElementById('labelDescription').value = latestLabel.description;
+                document.querySelector(`input[name="rootCause"][value="${latestLabel.rootCause}"]`).checked = true;
+                document.getElementById('falsePositive').checked = latestLabel.falsePositive || false;
+                document.getElementById('falseNegative').checked = latestLabel.falseNegative || false;
+            } else {
+                document.getElementById('labelDescription').value = '';
+                document.querySelectorAll('input[name="rootCause"]').forEach(r => r.checked = false);
+                document.getElementById('falsePositive').checked = false;
+                document.getElementById('falseNegative').checked = false;
+            }
+
+            document.getElementById('labelModal').classList.add('active');
+        }
+
+        function saveLabel() {
+            const description = document.getElementById('labelDescription').value.trim();
+            const rootCause = document.querySelector('input[name="rootCause"]:checked')?.value;
+            const falsePositive = document.getElementById('falsePositive').checked;
+            const falseNegative = document.getElementById('falseNegative').checked;
+
+            if (!description || !rootCause) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            const test = testCases.find(t => t.id === currentTestId);
+            if (!test) return;
+
+            const label = {
+                id: `label-${Date.now()}`,
+                description,
+                rootCause,
+                falsePositive,
+                falseNegative,
+                createdAt: new Date().toISOString(),
+                createdBy: 'Current User'
+            };
+
+            if (!test.labels) test.labels = [];
+            test.labels.push(label);
+
+            generateFixProposal(test, label);
+
+            closeModal();
+            renderStats();
+            renderTable();
+            renderFixProposals();
+            
+            showToast('Label saved and fix proposal generated!');
+        }
+
+        function generateFixProposal(test, label) {
+            if (label.rootCause !== 'agent') return;
+
+            let suggestedAction = '';
+            let priority = 'medium';
+            let estimatedEffort = 2;
+
+            if (label.rootCause === 'agent') {
+                suggestedAction = 'Update Agent Prompt';
+                priority = 'high';
+                estimatedEffort = 2;
+            }
+
+            const existingProposal = fixProposals.find(p => 
+                p.rootCause === label.rootCause && 
+                p.suggestedAction === suggestedAction
+            );
+
+            if (existingProposal) {
+                existingProposal.relatedTestCases.push(test.id);
+                existingProposal.relatedTestCases = [...new Set(existingProposal.relatedTestCases)];
+            } else {
+                const proposal = {
+                    id: `proposal-${Date.now()}`,
+                    rootCause: label.rootCause,
+                    suggestedAction,
+                    priority,
+                    estimatedEffort,
+                    confidence: 0.85,
+                    relatedTestCases: [test.id],
+                    relatedLabels: [label.id],
+                    status: 'pending'
+                };
+                fixProposals.push(proposal);
+            }
+        }
+
+        function renderFixProposals() {
+            if (fixProposals.length === 0) {
+                document.getElementById('fixProposalsCard').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('fixProposalsCard').style.display = 'block';
+            const container = document.getElementById('fixProposals');
+            
+            container.innerHTML = fixProposals.map(proposal => {
+                const rootCauseText = proposal.rootCause === 'agent' ? 'Agent Issue' :
+                                    proposal.rootCause === 'test-case' ? 'Test Case Issue' :
+                                    proposal.rootCause === 'judge' ? 'Judge Issue' : 'Unknown';
+                
+                return `
+                    <div style="padding: var(--slds-spacing-medium); border-bottom: 1px solid #DDDBDA;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <div style="font-weight: 600;">${proposal.suggestedAction}</div>
+                            <span class="root-cause-badge ${proposal.priority}">${proposal.priority.toUpperCase()}</span>
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--slds-color-text-weak);">
+                            <div><strong>Root Cause:</strong> ${rootCauseText}</div>
+                            <div><strong>Affected Tests:</strong> ${proposal.relatedTestCases.length}</div>
+                            <div><strong>Estimated Effort:</strong> ${proposal.estimatedEffort} hours</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function closeModal() {
+            document.getElementById('labelModal').classList.remove('active');
+        }
+
+        function toggleTest(testId) {
+            if (selectedTests.has(testId)) {
+                selectedTests.delete(testId);
+            } else {
+                selectedTests.add(testId);
+            }
+        }
+
+        function toggleAll(checkbox) {
+            const checkboxes = document.querySelectorAll('.test-checkbox');
+            checkboxes.forEach(cb => {
+                cb.checked = checkbox.checked;
+                const testId = cb.getAttribute('onchange').match(/'([^']+)'/)[1];
+                if (checkbox.checked) {
+                    selectedTests.add(testId);
+                } else {
+                    selectedTests.delete(testId);
+                }
+            });
+        }
+
+        function filterTests(filter) {
+            renderTable();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function proceedToOptimization() {
+            showSection('optimization');
+        }
+
+        function getAgentIssueCount() {
+            return testCases.filter(t => {
+                const latestLabel = t.labels && t.labels.length > 0 ? t.labels[t.labels.length - 1] : null;
+                return latestLabel && latestLabel.rootCause === 'agent';
+            }).length;
+        }
+
+        // Optimization Workflow Functions
+        function renderOptimizationStages() {
+            renderSuggestedSessions();
+            renderSMEFeedback();
+            renderClusteredFeedback();
+            renderCreatedEvals();
+            renderGeneratedTests();
+            renderAgentFixes();
+            renderEvalTestCases();
+            renderEvalMetrics();
+        }
+
+
+        function proceedToSampling() {
+            document.querySelectorAll('.workflow-stage').forEach(s => s.classList.remove('active'));
+            document.getElementById('opt-sampling').classList.add('active');
+            document.querySelectorAll('.nav-step').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-step')[1].classList.add('active');
+        }
+
+        function proceedToFeedback() {
+            document.querySelectorAll('.workflow-stage').forEach(s => s.classList.remove('active'));
+            document.getElementById('opt-feedback').classList.add('active');
+            document.querySelectorAll('.nav-step').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-step')[2].classList.add('active');
+        }
+
+        function proceedToParallel() {
+            document.querySelectorAll('.workflow-stage').forEach(s => s.classList.remove('active'));
+            document.getElementById('opt-parallel').classList.add('active');
+            document.querySelectorAll('.nav-step').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-step')[3].classList.add('active');
+        }
+
+        function proceedToActivate() {
+            document.querySelectorAll('.workflow-stage').forEach(s => s.classList.remove('active'));
+            document.getElementById('opt-activate').classList.add('active');
+            document.querySelectorAll('.nav-step').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-step')[4].classList.add('active');
+        }
+
+        // New rendering functions
+        function renderSuggestedSessions() {
+            const container = document.getElementById('suggestedSessions');
+            const sessions = [
+                { id: 's1', sessionId: '1247', reason: 'Security verification failure', qualityScore: 0.3 },
+                { id: 's2', sessionId: '1189', reason: 'Incomplete pricing information', qualityScore: 0.4 },
+                { id: 's3', sessionId: '1156', reason: 'Payment error handling issue', qualityScore: 0.25 },
+                { id: 's4', sessionId: '1123', reason: 'Account status check missing', qualityScore: 0.35 },
+                { id: 's5', sessionId: '1098', reason: 'Refund policy incomplete', qualityScore: 0.4 }
+            ];
+            
+            container.innerHTML = sessions.map(s => `
+                <div style="padding: var(--slds-spacing-medium); border: 1px solid #DDDBDA; border-radius: 4px; margin-bottom: 0.5rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <div style="font-weight: 600;">Session #${s.sessionId}</div>
+                        <span class="status-badge ${s.qualityScore < 0.3 ? 'fail' : 'pass'}">${(s.qualityScore * 100).toFixed(0)}%</span>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--slds-color-text-weak);">
+                        ${s.reason}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderSMEFeedback() {
+            const container = document.getElementById('smeFeedback');
+            const feedback = [
+                { sessionId: '1247', feedback: 'Agent failed to verify email before sending password reset link' },
+                { sessionId: '1189', feedback: 'Pricing information was incomplete - missing discount details' },
+                { sessionId: '1156', feedback: 'Error message too generic, no actionable guidance provided' }
+            ];
+            
+            container.innerHTML = feedback.map(f => `
+                <div style="padding: var(--slds-spacing-medium); border: 1px solid #DDDBDA; border-radius: 4px; margin-bottom: 0.5rem;">
+                    <div style="font-weight: 600; margin-bottom: 0.25rem;">Session #${f.sessionId}</div>
+                    <div style="font-size: 0.875rem; color: var(--slds-color-text-weak);">
+                        ${f.feedback}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderClusteredFeedback() {
+            const container = document.getElementById('clusteredFeedback');
+            const clusters = [
+                { name: 'Security Verification Issues', count: 5, description: 'Agent fails to perform verification steps' },
+                { name: 'Incomplete Information', count: 4, description: 'Agent provides partial information' },
+                { name: 'Error Handling', count: 3, description: 'Generic error messages without guidance' }
+            ];
+            
+            container.innerHTML = clusters.map(c => `
+                <div style="padding: var(--slds-spacing-medium); border: 1px solid #DDDBDA; border-radius: 4px; margin-bottom: 0.5rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <div style="font-weight: 600;">${c.name}</div>
+                        <span class="root-cause-badge agent">${c.count}</span>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--slds-color-text-weak);">
+                        ${c.description}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCreatedEvals() {
+            const container = document.getElementById('createdEvals');
+            const evals = [
+                { name: 'Security Verification Eval', status: 'Built & Tested', criteria: 'Email verification, account ownership' },
+                { name: 'Information Completeness Eval', status: 'Built & Tested', criteria: 'All required fields, complete details' }
+            ];
+            
+            container.innerHTML = evals.map(e => `
+                <div style="padding: var(--slds-spacing-medium); border: 1px solid #DDDBDA; border-radius: 4px; margin-bottom: 0.5rem;">
+                    <div style="font-weight: 600; margin-bottom: 0.25rem;">${e.name}</div>
+                    <div style="font-size: 0.75rem; color: var(--slds-color-success); margin-bottom: 0.25rem;">✅ ${e.status}</div>
+                    <div style="font-size: 0.75rem; color: var(--slds-color-text-weak);">
+                        ${e.criteria}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderGeneratedTests() {
+            const container = document.getElementById('generatedTests');
+            const tests = [
+                { name: 'Password Reset - Email Verification', source: 'Session #1247' },
+                { name: 'Pricing Inquiry - Complete Details', source: 'Session #1189' },
+                { name: 'Payment Error - Actionable Guidance', source: 'Session #1156' }
+            ];
+            
+            container.innerHTML = tests.map(t => `
+                <div style="padding: var(--slds-spacing-medium); border: 1px solid #DDDBDA; border-radius: 4px; margin-bottom: 0.5rem;">
+                    <div style="font-weight: 600; margin-bottom: 0.25rem;">${t.name}</div>
+                    <div style="font-size: 0.75rem; color: var(--slds-color-text-weak);">
+                        Generated from ${t.source}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAgentFixes() {
+            const container = document.getElementById('agentFixes');
+            const fixes = [
+                { name: 'Update Security Verification Prompts', priority: 'High', status: 'In Progress' },
+                { name: 'Enhance Information Completeness', priority: 'High', status: 'In Progress' },
+                { name: 'Improve Error Message Guidance', priority: 'Medium', status: 'Planned' }
+            ];
+            
+            container.innerHTML = fixes.map(f => `
+                <div style="padding: var(--slds-spacing-medium); border: 1px solid #DDDBDA; border-radius: 4px; margin-bottom: 0.5rem;">
+                    <div style="font-weight: 600; margin-bottom: 0.25rem;">${f.name}</div>
+                    <div style="display: flex; gap: 0.5rem; font-size: 0.75rem;">
+                        <span class="root-cause-badge ${f.priority.toLowerCase()}">${f.priority}</span>
+                        <span style="color: var(--slds-color-text-weak);">${f.status}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderEvalTestCases() {
+            const container = document.getElementById('evalTestCases');
+            container.innerHTML = `
+                <div style="padding: var(--slds-spacing-medium); border: 1px solid #DDDBDA; border-radius: 4px; margin-bottom: 0.5rem;">
+                    <div style="font-weight: 600; margin-bottom: 0.5rem;">Active Evaluations</div>
+                    <div style="font-size: 0.875rem; color: var(--slds-color-text-weak);">
+                        <div>✅ Security Verification Eval - Assessing 7 test cases</div>
+                        <div>✅ Information Completeness Eval - Assessing 5 test cases</div>
+                        <div>📊 Total test cases being assessed: 12</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderEvalMetrics() {
+            const container = document.getElementById('evalMetrics');
+            container.innerHTML = `
+                <div style="padding: var(--slds-spacing-medium); border: 1px solid #DDDBDA; border-radius: 4px; margin-bottom: 0.5rem;">
+                    <div style="font-weight: 600; margin-bottom: 0.5rem;">Observability Metrics</div>
+                    <div style="font-size: 0.875rem; color: var(--slds-color-text-weak);">
+                        <div>📈 Security Verification Score: 72%</div>
+                        <div>📈 Information Completeness Score: 68%</div>
+                        <div>📊 Metrics updated in real-time from active evaluations</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Session Trace Functions
+        function showSessionTrace(testId) {
+            const test = testCases.find(t => t.id === testId);
+            if (!test || !test.sessionTrace) {
+                alert('No session trace available for this test case.');
+                return;
+            }
+
+            document.getElementById('sessionTraceTitle').textContent = `Session Trace: ${test.name}`;
+            const container = document.getElementById('sessionTraceContent');
+            
+            container.innerHTML = test.sessionTrace.map((message, index) => {
+                const isUser = message.type === 'user';
+                const isAgent = message.type === 'agent';
+                const isSystem = message.type === 'system';
+                
+                let contentHtml = '';
+                
+                if (message.isVoice && message.audioUrl) {
+                    const audioId = `audio-${testId}-${index}`;
+                    const transcriptId = `transcript-${testId}-${index}`;
+                    contentHtml = `
+                        <div class="voice-indicator">
+                            <i class="fas fa-microphone"></i> Voice Recording
+                        </div>
+                        <div class="audio-player">
+                            <audio id="${audioId}" controls>
+                                <source src="${message.audioUrl}" type="audio/wav">
+                                Your browser does not support the audio element.
+                            </audio>
+                            <div class="audio-info">${message.timestamp}</div>
+                        </div>
+                        ${message.transcript ? `
+                            <div class="transcript-toggle" onclick="toggleTranscript('${transcriptId}')">
+                                <i class="fas fa-eye"></i> Show Transcript
+                            </div>
+                            <div class="transcript-content" id="${transcriptId}">
+                                <strong>Transcript:</strong> ${escapeHtml(message.transcript)}
+                            </div>
+                        ` : ''}
+                    `;
+                } else {
+                    contentHtml = `<div class="trace-message-content">${escapeHtml(message.content)}</div>`;
+                }
+
+                return `
+                    <div class="trace-message ${message.type}">
+                        <div class="trace-message-header">
+                            <span><strong>${isUser ? 'User' : isAgent ? 'Agent' : 'System'}</strong></span>
+                            <span>${message.timestamp}</span>
+                        </div>
+                        ${contentHtml}
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('sessionTraceModal').classList.add('active');
+        }
+
+        function closeSessionTraceModal() {
+            document.getElementById('sessionTraceModal').classList.remove('active');
+            // Stop all audio playback
+            document.querySelectorAll('#sessionTraceContent audio').forEach(audio => {
+                audio.pause();
+                audio.currentTime = 0;
+            });
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            const sessionTraceModal = document.getElementById('sessionTraceModal');
+            const labelModal = document.getElementById('labelModal');
+            
+            if (event.target === sessionTraceModal) {
+                closeSessionTraceModal();
+            }
+            if (event.target === labelModal) {
+                closeModal();
+            }
+        });
+
+        function toggleTranscript(transcriptId) {
+            const transcript = document.getElementById(transcriptId);
+            const toggle = transcript.previousElementSibling;
+            if (transcript.classList.contains('show')) {
+                transcript.classList.remove('show');
+                toggle.innerHTML = '<i class="fas fa-eye"></i> Show Transcript';
+            } else {
+                transcript.classList.add('show');
+                toggle.innerHTML = '<i class="fas fa-eye-slash"></i> Hide Transcript';
+            }
+        }
+
+        // Update optimization workflow to show session traces
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
+

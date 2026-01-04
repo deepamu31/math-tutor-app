@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Optimization Workflow - Interactive Walkthrough</title>
+    <style>
+        :root {
+            --slds-color-brand: #0176D3;
+            --slds-color-background: #F3F3F3;
+            --slds-color-background-alt: #FFFFFF;
+            --slds-color-border: #DDDBDA;
+            --slds-color-text-default: #080707;
+            --slds-color-text-weak: #706E6B;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--slds-color-background);
+            color: var(--slds-color-text-default);
+            line-height: 1.5;
+        }
+
+        .walkthrough-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            background: var(--slds-color-brand);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 0.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .stage-section {
+            background: var(--slds-color-background-alt);
+            border: 1px solid var(--slds-color-border);
+            border-radius: 0.25rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--slds-color-border);
+        }
+
+        .stage-number {
+            display: inline-block;
+            width: 2rem;
+            height: 2rem;
+            background: var(--slds-color-brand);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 2rem;
+            font-weight: 700;
+            margin-right: 1rem;
+        }
+
+        .stage-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .step-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .step-item {
+            padding: 1rem;
+            background: var(--slds-color-background);
+            border-left: 3px solid var(--slds-color-brand);
+            margin-bottom: 0.75rem;
+            border-radius: 0.25rem;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 1.5rem;
+            height: 1.5rem;
+            background: var(--slds-color-brand);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-right: 0.5rem;
+        }
+
+        .step-title {
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .step-description {
+            font-size: 0.8125rem;
+            color: var(--slds-color-text-weak);
+            margin-top: 0.25rem;
+        }
+
+        .action-button {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--slds-color-brand);
+            color: white;
+            border: none;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            margin-top: 0.5rem;
+        }
+
+        .action-button:hover {
+            background: #014486;
+        }
+
+        .highlight-box {
+            background: #F3F8FE;
+            border-left: 3px solid var(--slds-color-brand);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0.25rem;
+        }
+
+        .key-point {
+            font-weight: 700;
+            color: var(--slds-color-brand);
+            margin-bottom: 0.25rem;
+        }
+
+        .narrator-note {
+            background: #FFF4E5;
+            border-left: 3px solid #FE9339;
+            padding: 0.75rem;
+            margin: 0.75rem 0;
+            border-radius: 0.25rem;
+            font-size: 0.8125rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="walkthrough-container">
+        <div class="header">
+            <h1>🎬 Agent Optimization Workflow - Video Recording Guide</h1>
+            <p>Use this interactive walkthrough to record your demonstration video</p>
+        </div>
+
+        <div class="stage-section">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-number">1</span>
+                    <span class="stage-title">Sample Sessions</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--slds-color-text-weak);">Duration: ~1 min</div>
+            </div>
+            
+            <div class="narrator-note">
+                <strong>Narrator Script:</strong> "Stage 1 is Session Sampling. Here, we intelligently select agent sessions for review using multiple strategies. You can see we have over 12,000 total sessions, with 1,234 sampled this week..."
+            </div>
+
+            <ul class="step-list">
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">1</span>
+                        <span class="step-title">Point to Stats Grid</span>
+                    </div>
+                    <div class="step-description">Explain the sampling statistics: 12,456 total sessions, 1,234 sampled, 234 with errors, 89 negative feedback</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">2</span>
+                        <span class="step-title">Explain Sampling Strategy</span>
+                    </div>
+                    <div class="step-description">Mention the notification showing: 45% volume-based, 30% stratified, 20% error signals, 5% random</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">3</span>
+                        <span class="step-title">Click on Session #1247</span>
+                    </div>
+                    <div class="step-description">Show the selected session with high priority badge, explain why it's prioritized (2 errors, thumbs down)</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">4</span>
+                        <span class="step-title">Click "Proceed to Error Labeling"</span>
+                    </div>
+                    <div class="step-description">Transition to Stage 2</div>
+                </li>
+            </ul>
+
+            <div class="highlight-box">
+                <div class="key-point">Key Point to Emphasize:</div>
+                <div>The multi-strategy sampling approach ensures comprehensive coverage while prioritizing high-impact sessions.</div>
+            </div>
+        </div>
+
+        <div class="stage-section">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-number">2</span>
+                    <span class="stage-title">Label Errors</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--slds-color-text-weak);">Duration: ~1.5 min</div>
+            </div>
+
+            <div class="narrator-note">
+                <strong>Narrator Script:</strong> "Stage 2 is Error Labeling. This is where agent managers review sessions and classify errors. On the left, we see the full session replay. Notice the error highlighted in red..."
+            </div>
+
+            <ul class="step-list">
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">1</span>
+                        <span class="step-title">Point to Chat Replay</span>
+                    </div>
+                    <div class="step-description">Explain the session replay showing the password reset error highlighted in red</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">2</span>
+                        <span class="step-title">Point to Error Labeling Panel</span>
+                    </div>
+                    <div class="step-description">Show the form on the right for classifying errors</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">3</span>
+                        <span class="step-title">Fill Out Error Form</span>
+                    </div>
+                    <div class="step-description">Select "Process Error", "Critical" severity, "Prompt Quality" root cause, add description</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">4</span>
+                        <span class="step-title">Point to Labeled Errors Section</span>
+                    </div>
+                    <div class="step-description">Show the 2 already-labeled errors below the form</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">5</span>
+                        <span class="step-title">Click "Proceed to Clustering"</span>
+                    </div>
+                    <div class="step-description">Transition to Stage 3</div>
+                </li>
+            </ul>
+
+            <div class="highlight-box">
+                <div class="key-point">Key Point to Emphasize:</div>
+                <div>The structured error labeling captures type, severity, and root cause - essential data for pattern recognition.</div>
+            </div>
+        </div>
+
+        <div class="stage-section">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-number">3</span>
+                    <span class="stage-title">Cluster & Analyze</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--slds-color-text-weak);">Duration: ~1.5 min</div>
+            </div>
+
+            <div class="narrator-note">
+                <strong>Narrator Script:</strong> "Stage 3 is Clustering & Analysis. Here, the system automatically groups similar errors and calculates frequency statistics. We've labeled 1,234 errors total, which have been grouped into 47 clusters..."
+            </div>
+
+            <ul class="step-list">
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">1</span>
+                        <span class="step-title">Point to Stats</span>
+                    </div>
+                    <div class="step-description">Explain: 1,234 errors labeled, 47 clusters identified, top cluster has 234 errors (18.9%)</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">2</span>
+                        <span class="step-title">Point to Cluster List</span>
+                    </div>
+                    <div class="step-description">Show the "Password Reset Without Verification" cluster at the top with increasing trend indicator</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">3</span>
+                        <span class="step-title">Click on Top Cluster</span>
+                    </div>
+                    <div class="step-description">Show cluster details: metrics, root cause analysis, representative examples</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">4</span>
+                        <span class="step-title">Point to Action Buttons</span>
+                    </div>
+                    <div class="step-description">Explain the options: create fix or create evaluation</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">5</span>
+                        <span class="step-title">Click "Create Fix for Top Cluster"</span>
+                    </div>
+                    <div class="step-description">Transition to Stage 4</div>
+                </li>
+            </ul>
+
+            <div class="highlight-box">
+                <div class="key-point">Key Point to Emphasize:</div>
+                <div>Automated clustering identifies patterns that would be impossible to spot manually, enabling data-driven prioritization.</div>
+            </div>
+        </div>
+
+        <div class="stage-section">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-number">4</span>
+                    <span class="stage-title">Create Fixes</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--slds-color-text-weak);">Duration: ~1 min</div>
+            </div>
+
+            <div class="narrator-note">
+                <strong>Narrator Script:</strong> "Stage 4 is Fix Creation. Based on the cluster analysis, we create targeted fixes. The system calculated a priority score of 8.7 out of 10..."
+            </div>
+
+            <ul class="step-list">
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">1</span>
+                        <span class="step-title">Point to Priority Score</span>
+                    </div>
+                    <div class="step-description">Explain the 8.7/10 priority score calculation (frequency, severity, impact, complexity)</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">2</span>
+                        <span class="step-title">Fill Out Fix Form</span>
+                    </div>
+                    <div class="step-description">Select "Prompt Update", describe the fix, show expected 80% error reduction</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">3</span>
+                        <span class="step-title">Point to Fix Queue</span>
+                    </div>
+                    <div class="step-description">Show the fix added to the queue for engineering team</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">4</span>
+                        <span class="step-title">Click "Create Evaluation Instead"</span>
+                    </div>
+                    <div class="step-description">Transition to Stage 5</div>
+                </li>
+            </ul>
+
+            <div class="highlight-box">
+                <div class="key-point">Key Point to Emphasize:</div>
+                <div>Priority scoring ensures we fix the highest-impact issues first, maximizing optimization ROI.</div>
+            </div>
+        </div>
+
+        <div class="stage-section">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-number">5</span>
+                    <span class="stage-title">Create Evaluations</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--slds-color-text-weak);">Duration: ~1 min</div>
+            </div>
+
+            <div class="narrator-note">
+                <strong>Narrator Script:</strong> "Stage 5 is Evaluation Creation. We create evaluation criteria based on the error patterns we identified. Notice we can create different types of evaluations..."
+            </div>
+
+            <ul class="step-list">
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">1</span>
+                        <span class="step-title">Point to Evaluation Type Selector</span>
+                    </div>
+                    <div class="step-description">Show the dropdown: Error-Based, Custom, Hybrid. Explain custom evaluation options</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">2</span>
+                        <span class="step-title">Show Custom Evaluation Options</span>
+                    </div>
+                    <div class="step-description">If custom selected, show the panel with category, execution mode, scoring method options</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">3</span>
+                        <span class="step-title">Point to Evaluation Criteria</span>
+                    </div>
+                    <div class="step-description">Explain the three criteria: Account Ownership Verification, Email Confirmation, Status Check</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">4</span>
+                        <span class="step-title">Click "Create Evaluation"</span>
+                    </div>
+                    <div class="step-description">Transition to Stage 6</div>
+                </li>
+            </ul>
+
+            <div class="highlight-box">
+                <div class="key-point">Key Point to Emphasize:</div>
+                <div>Custom evaluations enable proactive measurement of compliance and business requirements, not just reactive error detection.</div>
+            </div>
+        </div>
+
+        <div class="stage-section">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-number">6</span>
+                    <span class="stage-title">Compare Evals</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--slds-color-text-weak);">Duration: ~1 min</div>
+            </div>
+
+            <div class="narrator-note">
+                <strong>Narrator Script:</strong> "Stage 6 is Evaluation Comparison. The system automatically runs evaluations against sessions. The evaluation is running against 1,234 sessions..."
+            </div>
+
+            <ul class="step-list">
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">1</span>
+                        <span class="step-title">Point to Progress Bar</span>
+                    </div>
+                    <div class="step-description">Show the completed comparison, mention both error-based and custom evaluations running in parallel</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">2</span>
+                        <span class="step-title">Point to Results</span>
+                    </div>
+                    <div class="step-description">Explain: 73.2% pass rate, 902 passed, 332 failed. Show unified results from both evaluation types</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">3</span>
+                        <span class="step-title">Point to Breakdown</span>
+                    </div>
+                    <div class="step-description">Show error-based (234 failures) vs custom (98 additional issues) evaluation results</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">4</span>
+                        <span class="step-title">Point to Criterion Performance</span>
+                    </div>
+                    <div class="step-description">Show Account Ownership Verification at 68% pass rate, confirming the issue</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">5</span>
+                        <span class="step-title">Click "Review Discrepancies"</span>
+                    </div>
+                    <div class="step-description">Transition to Stage 7</div>
+                </li>
+            </ul>
+
+            <div class="highlight-box">
+                <div class="key-point">Key Point to Emphasize:</div>
+                <div>Unified results from both evaluation types provide comprehensive assessment - reactive error detection plus proactive compliance.</div>
+            </div>
+        </div>
+
+        <div class="stage-section">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-number">7</span>
+                    <span class="stage-title">Refine Evals</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--slds-color-text-weak);">Duration: ~1.5 min</div>
+            </div>
+
+            <div class="narrator-note">
+                <strong>Narrator Script:</strong> "Stage 7 is Evaluation Refinement. Here we identify and fix errors in the evaluation criteria themselves. The system found 47 discrepancies..."
+            </div>
+
+            <ul class="step-list">
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">1</span>
+                        <span class="step-title">Point to Discrepancies</span>
+                    </div>
+                    <div class="step-description">Explain: 12 false positives, 23 false negatives, 12 coverage gaps</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">2</span>
+                        <span class="step-title">Point to False Positive Example</span>
+                    </div>
+                    <div class="step-description">Explain: evaluation too strict, agent did verify but criteria didn't accept the method</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">3</span>
+                        <span class="step-title">Point to False Negative Example</span>
+                    </div>
+                    <div class="step-description">Explain: evaluation missed an error - wrong email sent but evaluation passed</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">4</span>
+                        <span class="step-title">Point to Coverage Gap</span>
+                    </div>
+                    <div class="step-description">Explain: scenario not covered - email doesn't exist in system</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">5</span>
+                        <span class="step-title">Show Update Form</span>
+                    </div>
+                    <div class="step-description">Show the updated criteria: less strict verification, email validation added, new criterion for email existence</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">6</span>
+                        <span class="step-title">Click "Update Evaluation"</span>
+                    </div>
+                    <div class="step-description">Show evaluation updated to v2.4</div>
+                </li>
+                <li class="step-item">
+                    <div>
+                        <span class="step-number">7</span>
+                        <span class="step-title">Point to Completion Card</span>
+                    </div>
+                    <div class="step-description">Show workflow complete summary, explain the continuous improvement cycle</div>
+                </li>
+            </ul>
+
+            <div class="highlight-box">
+                <div class="key-point">Key Point to Emphasize:</div>
+                <div>The refinement loop ensures evaluations improve over time, creating a continuous learning system that adapts to new patterns.</div>
+            </div>
+        </div>
+
+        <div class="stage-section" style="background: #CEE7E0; border-color: #2E844A;">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-title">✅ Workflow Complete</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 1rem;">
+                <div class="key-point" style="color: #2E844A;">Summary of Benefits:</div>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>40% reduction in time-to-fix through systematic error identification</li>
+                    <li>60% improvement in agent accuracy through evaluation-driven refinement</li>
+                    <li>3x increase in optimization velocity through automation</li>
+                    <li>Continuous learning and adaptation through feedback loops</li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem; padding: 1.5rem; background: var(--slds-color-background-alt); border: 1px solid var(--slds-color-border); border-radius: 0.25rem;">
+            <h3 style="margin-bottom: 1rem;">Ready to Record?</h3>
+            <p style="margin-bottom: 1rem; color: var(--slds-color-text-weak);">Open the prototype in a separate window and follow this guide step-by-step</p>
+            <a href="agent_optimization_end_to_end_prototype.html" target="_blank" class="action-button">Open Prototype →</a>
+        </div>
+    </div>
+</body>
+</html>
+

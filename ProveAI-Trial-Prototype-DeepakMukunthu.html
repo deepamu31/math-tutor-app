@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Langfuse - Trace Resolution Workflow Prototype</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --bg: #f9fafb;
+            --bg-alt: #ffffff;
+            --border: #e5e7eb;
+            --text: #111827;
+            --text-muted: #6b7280;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-alt);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-item {
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-muted);
+        }
+
+        .nav-item:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* View Toggle */
+        .view-toggle {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 8px;
+            background: var(--bg-alt);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .view-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            color: var(--text-muted);
+        }
+
+        .view-btn:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .view-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Sessions List View */
+        .sessions-view {
+            display: none;
+        }
+
+        .sessions-view.active {
+            display: block;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-high {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .sessions-table {
+            background: var(--bg-alt);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 1fr 120px 120px 150px 120px 150px;
+            padding: 12px 16px;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .session-row {
+            display: grid;
+            grid-template-columns: 1fr 120px 120px 150px 120px 150px;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .session-row:hover {
+            background: var(--bg);
+        }
+
+        .session-row:last-child {
+            border-bottom: none;
+        }
+
+        .session-id {
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        .score {
+            font-weight: 600;
+        }
+
+        .score-low {
+            color: var(--error);
+        }
+
+        .score-medium {
+            color: var(--warning);
+        }
+
+        .score-high {
+            color: var(--success);
+        }
+
+        /* Trace View */
+        .trace-view {
+            display: none;
+        }
+
+        .trace-view.active {
+            display: block;
+        }
+
+        .session-header {
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .session-header-left {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .session-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-assigned {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-investigating {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-identified {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        /* Investigation Hints Panel */
+        .hints-panel {
+            background: #fef3c7;
+            border: 2px solid var(--warning);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .hints-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .hints-title {
+            font-weight: 600;
+            color: #92400e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hint-item {
+            background: white;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .hint-item:hover {
+            border-color: var(--warning);
+            box-shadow: var(--shadow);
+        }
+
+        .hint-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .hint-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .hint-badge-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .hint-badge-latency {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .hint-badge-token {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* Trace Spans */
+        .trace-container {
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .span-item {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .span-item.problematic {
+            border: 2px solid var(--error);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        .span-item.problematic-latency {
+            border: 2px solid var(--warning);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+        }
+
+        .span-item.problematic-token {
+            border: 2px solid #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .span-header {
+            padding: 12px 16px;
+            background: var(--bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .span-header:hover {
+            background: #f3f4f6;
+        }
+
+        .span-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .span-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .span-icon-llm {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .span-icon-tool {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .span-name {
+            font-weight: 500;
+        }
+
+        .span-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .span-badges {
+            display: flex;
+            gap: 6px;
+        }
+
+        .span-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .span-content {
+            display: none;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .span-content.expanded {
+            display: block;
+        }
+
+        .span-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .detail-section {
+            background: var(--bg);
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .anomaly-panel {
+            background: #fef3c7;
+            border-left: 4px solid var(--warning);
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .anomaly-title {
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 8px;
+        }
+
+        .anomaly-text {
+            font-size: 13px;
+            color: #78350f;
+        }
+
+        .impact-chain {
+            margin: 12px 0;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 6px;
+        }
+
+        .impact-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .impact-flow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .impact-arrow {
+            color: var(--text-muted);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-alt);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* Similar Sessions Panel */
+        .similar-sessions {
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 24px;
+        }
+
+        .similar-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .similar-item {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .similar-item:hover {
+            background: var(--bg);
+            border-color: var(--primary);
+        }
+
+        .similar-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .similar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .similar-id {
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        .similar-score {
+            font-size: 12px;
+        }
+
+        .similar-reason {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Status Dropdown */
+        .status-select {
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-alt);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .root-cause-form {
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--bg);
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .timeline {
+            margin-top: 24px;
+            padding: 16px;
+            background: var(--bg);
+            border-radius: 6px;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .timeline-item {
+            padding: 12px;
+            border-left: 3px solid var(--border);
+            margin-bottom: 8px;
+            padding-left: 16px;
+        }
+
+        .timeline-time {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .timeline-text {
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">Langfuse</div>
+            <div class="nav">
+                <div class="nav-item active">Traces</div>
+                <div class="nav-item">Sessions</div>
+                <div class="nav-item">Scores</div>
+                <div class="nav-item">Settings</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- View Toggle -->
+        <div class="view-toggle">
+            <button class="view-btn active" onclick="showView('sessions')">Sessions List</button>
+            <button class="view-btn" onclick="showView('trace')">Trace Investigation</button>
+        </div>
+
+        <!-- Sessions List View -->
+        <div class="sessions-view active" id="sessionsView">
+            <div class="filter-bar">
+                <input type="text" class="filter-input" placeholder="Filter sessions..." value="Score < 3.0">
+                <span class="badge badge-low">12 Low Score Sessions</span>
+            </div>
+
+            <div class="sessions-table">
+                <div class="table-header">
+                    <div>Session ID</div>
+                    <div>Score</div>
+                    <div>Spans</div>
+                    <div>Status</div>
+                    <div>Assigned To</div>
+                    <div>Last Updated</div>
+                </div>
+                <div class="session-row" onclick="openSession('session-001')">
+                    <div class="session-id">session-001</div>
+                    <div class="score score-low">1.2</div>
+                    <div>8</div>
+                    <div><span class="badge badge-low">Unassigned</span></div>
+                    <div>—</div>
+                    <div>2 hours ago</div>
+                </div>
+                <div class="session-row" onclick="openSession('session-002')">
+                    <div class="session-id">session-002</div>
+                    <div class="score score-low">2.1</div>
+                    <div>12</div>
+                    <div><span class="badge badge-medium">Assigned</span></div>
+                    <div>Sarah Chen</div>
+                    <div>1 hour ago</div>
+                </div>
+                <div class="session-row" onclick="openSession('session-003')">
+                    <div class="session-id">session-003</div>
+                    <div class="score score-low">1.8</div>
+                    <div>15</div>
+                    <div><span class="badge badge-low">Unassigned</span></div>
+                    <div>—</div>
+                    <div>3 hours ago</div>
+                </div>
+                <div class="session-row" onclick="openSession('session-004')">
+                    <div class="session-id">session-004</div>
+                    <div class="score score-low">2.5</div>
+                    <div>10</div>
+                    <div><span class="badge badge-high">Resolved</span></div>
+                    <div>Mike Johnson</div>
+                    <div>5 hours ago</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trace View -->
+        <div class="trace-view" id="traceView">
+            <div class="session-header">
+                <div class="session-header-left">
+                    <div class="session-title">Session: session-001</div>
+                    <div class="status-badge status-assigned" id="statusBadge">Assigned to Sarah Chen</div>
+                    <select class="status-select" id="statusSelect" onchange="updateStatus()">
+                        <option value="investigating">Investigating</option>
+                        <option value="identified">Root Cause Identified</option>
+                        <option value="implemented">Fix Implemented</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="escalation">Needs Escalation</option>
+                    </select>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="showSimilarSessions()">
+                        <i class="fas fa-search"></i> Similar Sessions
+                    </button>
+                    <button class="btn btn-primary" onclick="openAssignModal()">
+                        <i class="fas fa-user-plus"></i> Assign for Resolution
+                    </button>
+                </div>
+            </div>
+
+            <!-- Investigation Hints Panel -->
+            <div class="hints-panel" id="hintsPanel">
+                <div class="hints-header">
+                    <div class="hints-title">
+                        <i class="fas fa-lightbulb"></i> Investigation Hints - 3 problematic spans identified
+                    </div>
+                    <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;" onclick="toggleHints()">
+                        <i class="fas fa-chevron-up" id="hintsToggleIcon"></i>
+                    </button>
+                </div>
+                <div id="hintsContent">
+                    <div class="hint-item" onclick="scrollToSpan('span-5')">
+                        <span class="hint-badge hint-badge-error">ERROR</span>
+                        <strong>Span #5: LLM Call</strong> - Exception occurred: "Rate limit exceeded"
+                    </div>
+                    <div class="hint-item" onclick="scrollToSpan('span-8')">
+                        <span class="hint-badge hint-badge-latency">HIGH LATENCY</span>
+                        <strong>Span #8: Tool Call</strong> - 3.2s (2.5x longer than typical)
+                    </div>
+                    <div class="hint-item" onclick="scrollToSpan('span-3')">
+                        <span class="hint-badge hint-badge-token">TOKEN ANOMALY</span>
+                        <strong>Span #3: LLM Call</strong> - Input tokens (2,847) exceed typical range
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trace Container -->
+            <div class="trace-container">
+                <div class="span-item" id="span-1">
+                    <div class="span-header" onclick="toggleSpan('span-1')">
+                        <div class="span-header-left">
+                            <div class="span-icon span-icon-llm">LLM</div>
+                            <div>
+                                <div class="span-name">User Query Processing</div>
+                                <div class="span-meta">120ms • 450 tokens</div>
+                            </div>
+                        </div>
+                        <div class="span-badges"></div>
+                    </div>
+                    <div class="span-content" id="span-1-content">
+                        <div class="span-details">
+                            <div class="detail-section">
+                                <div class="detail-label">Input</div>
+                                <div class="detail-value">"What is the weather in San Francisco?"</div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-label">Output</div>
+                                <div class="detail-value">Intent: weather_query, location: San Francisco</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="span-item" id="span-2">
+                    <div class="span-header" onclick="toggleSpan('span-2')">
+                        <div class="span-header-left">
+                            <div class="span-icon span-icon-tool">TOOL</div>
+                            <div>
+                                <div class="span-name">Weather API Call</div>
+                                <div class="span-meta">450ms • Success</div>
+                            </div>
+                        </div>
+                        <div class="span-badges"></div>
+                    </div>
+                    <div class="span-content" id="span-2-content">
+                        <div class="span-details">
+                            <div class="detail-section">
+                                <div class="detail-label">Input</div>
+                                <div class="detail-value">location: "San Francisco"</div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-label">Output</div>
+                                <div class="detail-value">{"temp": 68, "condition": "Sunny"}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="span-item problematic problematic-token" id="span-3">
+                    <div class="span-header" onclick="toggleSpan('span-3')">
+                        <div class="span-header-left">
+                            <div class="span-icon span-icon-llm">LLM</div>
+                            <div>
+                                <div class="span-name">Response Generation</div>
+                                <div class="span-meta">890ms • 2,847 input tokens</div>
+                            </div>
+                        </div>
+                        <div class="span-badges">
+                            <span class="span-badge" style="background: #dbeafe; color: #1e40af;">TOKEN ANOMALY</span>
+                        </div>
+                    </div>
+                    <div class="span-content" id="span-3-content">
+                        <div class="anomaly-panel">
+                            <div class="anomaly-title">⚠️ Token Usage Anomaly Detected</div>
+                            <div class="anomaly-text">
+                                This span received 2,847 input tokens, which is 2.1x higher than the typical range (800-1,200 tokens) for similar spans. 
+                                This may indicate context window overflow or inefficient prompt construction.
+                            </div>
+                        </div>
+                        <div class="impact-chain">
+                            <div class="impact-title">Impact Chain:</div>
+                            <div class="impact-flow">
+                                <span>Span #3</span>
+                                <i class="fas fa-arrow-right impact-arrow"></i>
+                                <span>Span #5 (Error)</span>
+                                <i class="fas fa-arrow-right impact-arrow"></i>
+                                <span>Session Score: 1.2</span>
+                            </div>
+                        </div>
+                        <div class="span-details">
+                            <div class="detail-section">
+                                <div class="detail-label">Input (2,847 tokens)</div>
+                                <div class="detail-value">[Truncated - Large context window with previous conversation history, user preferences, and system instructions...]</div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-label">Output</div>
+                                <div class="detail-value">"The weather in San Francisco is currently 68°F and sunny..."</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <button class="btn btn-primary" onclick="markRootCause('span-3')">
+                                <i class="fas fa-check"></i> Mark as Root Cause
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="span-item" id="span-4">
+                    <div class="span-header" onclick="toggleSpan('span-4')">
+                        <div class="span-header-left">
+                            <div class="span-icon span-icon-tool">TOOL</div>
+                            <div>
+                                <div class="span-name">Formatting</div>
+                                <div class="span-meta">45ms • Success</div>
+                            </div>
+                        </div>
+                        <div class="span-badges"></div>
+                    </div>
+                    <div class="span-content" id="span-4-content">
+                        <div class="span-details">
+                            <div class="detail-section">
+                                <div class="detail-label">Input</div>
+                                <div class="detail-value">Response text from Span #3</div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-label">Output</div>
+                                <div class="detail-value">Formatted response with markdown</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="span-item problematic" id="span-5">
+                    <div class="span-header" onclick="toggleSpan('span-5')">
+                        <div class="span-header-left">
+                            <div class="span-icon span-icon-llm">LLM</div>
+                            <div>
+                                <div class="span-name">Follow-up Processing</div>
+                                <div class="span-meta">ERROR • 0ms</div>
+                            </div>
+                        </div>
+                        <div class="span-badges">
+                            <span class="span-badge" style="background: #fee2e2; color: #991b1b;">ERROR</span>
+                        </div>
+                    </div>
+                    <div class="span-content" id="span-5-content">
+                        <div class="anomaly-panel">
+                            <div class="anomaly-title">❌ Error Detected</div>
+                            <div class="anomaly-text">
+                                <strong>Exception:</strong> Rate limit exceeded. API returned 429 status code.
+                                <br><strong>Timestamp:</strong> 2024-01-15 14:23:45
+                                <br><strong>Retry Attempt:</strong> 3/3 (all failed)
+                            </div>
+                        </div>
+                        <div class="impact-chain">
+                            <div class="impact-title">Impact Chain:</div>
+                            <div class="impact-flow">
+                                <span>Span #3 (Token Anomaly)</span>
+                                <i class="fas fa-arrow-right impact-arrow"></i>
+                                <span>Span #5 (Error)</span>
+                                <i class="fas fa-arrow-right impact-arrow"></i>
+                                <span>Session Failed</span>
+                            </div>
+                        </div>
+                        <div class="span-details">
+                            <div class="detail-section">
+                                <div class="detail-label">Error Details</div>
+                                <div class="detail-value">HTTP 429: Rate limit exceeded. Retry-After: 60s</div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-label">Stack Trace</div>
+                                <div class="detail-value">[Error stack trace would appear here]</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <button class="btn btn-primary" onclick="markRootCause('span-5')">
+                                <i class="fas fa-check"></i> Mark as Root Cause
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="span-item" id="span-6">
+                    <div class="span-header" onclick="toggleSpan('span-6')">
+                        <div class="span-header-left">
+                            <div class="span-icon span-icon-llm">LLM</div>
+                            <div>
+                                <div class="span-name">Fallback Handler</div>
+                                <div class="span-meta">230ms • Success</div>
+                            </div>
+                        </div>
+                        <div class="span-badges"></div>
+                    </div>
+                    <div class="span-content" id="span-6-content">
+                        <div class="span-details">
+                            <div class="detail-section">
+                                <div class="detail-label">Input</div>
+                                <div class="detail-value">Error from Span #5</div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-label">Output</div>
+                                <div class="detail-value">Generic error message returned to user</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="span-item" id="span-7">
+                    <div class="span-header" onclick="toggleSpan('span-7')">
+                        <div class="span-header-left">
+                            <div class="span-icon span-icon-tool">TOOL</div>
+                            <div>
+                                <div class="span-name">Logging</div>
+                                <div class="span-meta">12ms • Success</div>
+                            </div>
+                        </div>
+                        <div class="span-badges"></div>
+                    </div>
+                    <div class="span-content" id="span-7-content">
+                        <div class="span-details">
+                            <div class="detail-section">
+                                <div class="detail-label">Input</div>
+                                <div class="detail-value">Session data and error details</div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-label">Output</div>
+                                <div class="detail-value">Logged to monitoring system</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="span-item problematic problematic-latency" id="span-8">
+                    <div class="span-header" onclick="toggleSpan('span-8')">
+                        <div class="span-header-left">
+                            <div class="span-icon span-icon-tool">TOOL</div>
+                            <div>
+                                <div class="span-name">Database Query</div>
+                                <div class="span-meta">3,200ms • Success</div>
+                            </div>
+                        </div>
+                        <div class="span-badges">
+                            <span class="span-badge" style="background: #fef3c7; color: #92400e;">HIGH LATENCY</span>
+                        </div>
+                    </div>
+                    <div class="span-content" id="span-8-content">
+                        <div class="anomaly-panel">
+                            <div class="anomaly-title">⏱️ High Latency Detected</div>
+                            <div class="anomaly-text">
+                                This span took 3.2s to complete, which is 2.5x longer than the typical latency (1.2s) for similar database queries.
+                                Historical average for this operation: 1.2s ± 0.3s
+                            </div>
+                        </div>
+                        <div class="impact-chain">
+                            <div class="impact-title">Impact Chain:</div>
+                            <div class="impact-flow">
+                                <span>Span #8 (Slow Query)</span>
+                                <i class="fas fa-arrow-right impact-arrow"></i>
+                                <span>User Experience Degraded</span>
+                                <i class="fas fa-arrow-right impact-arrow"></i>
+                                <span>Low Session Score</span>
+                            </div>
+                        </div>
+                        <div class="span-details">
+                            <div class="detail-section">
+                                <div class="detail-label">Query</div>
+                                <div class="detail-value">SELECT * FROM user_preferences WHERE user_id = '12345'</div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-label">Performance</div>
+                                <div class="detail-value">Execution time: 3.2s | Rows returned: 1 | Index used: No</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <button class="btn btn-primary" onclick="markRootCause('span-8')">
+                                <i class="fas fa-check"></i> Mark as Root Cause
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Root Cause Form (shown when status is "Root Cause Identified") -->
+            <div class="root-cause-form" id="rootCauseForm" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Root Cause Span(s) *</label>
+                    <select class="form-select" id="rootCauseSpan">
+                        <option value="">Select span...</option>
+                        <option value="span-3">Span #3: Response Generation (Token Anomaly)</option>
+                        <option value="span-5">Span #5: Follow-up Processing (Error)</option>
+                        <option value="span-8">Span #8: Database Query (High Latency)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Root Cause Description *</label>
+                    <textarea class="form-textarea" id="rootCauseDesc" placeholder="Describe the root cause..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="saveRootCause()">Save Root Cause</button>
+            </div>
+
+            <!-- Resolution Notes Form -->
+            <div class="root-cause-form" id="resolutionForm" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Resolution Notes</label>
+                    <textarea class="form-textarea" id="resolutionNotes" placeholder="Describe the fix implemented..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Link to Fix (PR, Ticket, etc.)</label>
+                    <input type="text" class="form-input" id="fixLink" placeholder="https://github.com/org/repo/pull/123">
+                </div>
+                <button class="btn btn-primary" onclick="saveResolution()">Save Resolution</button>
+            </div>
+
+            <!-- Timeline -->
+            <div class="timeline" id="timeline">
+                <div class="timeline-title">Resolution Timeline</div>
+                <div class="timeline-item">
+                    <div class="timeline-time">2 hours ago</div>
+                    <div class="timeline-text">Session assigned to Sarah Chen by Alex Kim</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-time">1 hour ago</div>
+                    <div class="timeline-text">Status changed to "Investigating"</div>
+                </div>
+            </div>
+
+            <!-- Similar Sessions Panel -->
+            <div class="similar-sessions" id="similarSessions" style="display: none;">
+                <div class="similar-title">Similar Sessions (3 found)</div>
+                <div class="similar-item" onclick="openSession('session-012')">
+                    <div class="similar-header">
+                        <div class="similar-id">session-012</div>
+                        <div class="similar-score score-low">1.5</div>
+                    </div>
+                    <div class="similar-reason">Same error pattern in Span #5 (Rate limit exceeded)</div>
+                </div>
+                <div class="similar-item" onclick="openSession('session-018')">
+                    <div class="similar-header">
+                        <div class="similar-id">session-018</div>
+                        <div class="similar-score score-low">2.0</div>
+                    </div>
+                    <div class="similar-reason">Similar token anomaly in Span #3 (High input tokens)</div>
+                </div>
+                <div class="similar-item" onclick="openSession('session-025')">
+                    <div class="similar-header">
+                        <div class="similar-id">session-025</div>
+                        <div class="similar-score score-low">1.8</div>
+                    </div>
+                    <div class="similar-reason">Same latency issue in Span #8 (Slow database query)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Modal -->
+    <div class="modal-overlay" id="assignModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Assign Session for Resolution</div>
+                <button class="modal-close" onclick="closeAssignModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Assign To *</label>
+                    <select class="form-select" id="assigneeSelect">
+                        <option value="">Select team member...</option>
+                        <option value="sarah">Sarah Chen</option>
+                        <option value="mike">Mike Johnson</option>
+                        <option value="david">David Park</option>
+                        <option value="emma">Emma Wilson</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Priority Level *</label>
+                    <select class="form-select" id="prioritySelect">
+                        <option value="high">High</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Investigation Notes (Pre-filled)</label>
+                    <textarea class="form-textarea" id="investigationNotes" readonly>3 spans flagged for investigation:
+- Span #5: ERROR - Rate limit exceeded
+- Span #8: HIGH LATENCY - 3.2s (2.5x longer than typical)
+- Span #3: TOKEN ANOMALY - Input tokens (2,847) exceed typical range
+
+Focus areas: Check rate limiting configuration and token usage optimization.</textarea>
+                    <div class="form-note">These notes are automatically populated from anomaly detection. You can add additional context below.</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Additional Notes</label>
+                    <textarea class="form-textarea" id="additionalNotes" placeholder="Add any additional context or instructions..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Focus Spans</label>
+                    <div style="padding: 12px; background: var(--bg); border-radius: 6px; font-size: 12px;">
+                        <div style="margin-bottom: 8px;">
+                            <input type="checkbox" id="focus-span-3" checked> <label for="focus-span-3">Span #3: Response Generation (Token Anomaly)</label>
+                        </div>
+                        <div style="margin-bottom: 8px;">
+                            <input type="checkbox" id="focus-span-5" checked> <label for="focus-span-5">Span #5: Follow-up Processing (Error)</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="focus-span-8" checked> <label for="focus-span-8">Span #8: Database Query (High Latency)</label>
+                        </div>
+                    </div>
+                    <div class="form-note">These spans will be automatically highlighted when the assignee opens the session.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAssignModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="assignSession()">Assign Session</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showView(view) {
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.sessions-view, .trace-view').forEach(v => v.classList.remove('active'));
+            
+            if (view === 'sessions') {
+                document.querySelector('.view-btn[onclick="showView(\'sessions\')"]').classList.add('active');
+                document.getElementById('sessionsView').classList.add('active');
+            } else {
+                document.querySelector('.view-btn[onclick="showView(\'trace\')"]').classList.add('active');
+                document.getElementById('traceView').classList.add('active');
+            }
+        }
+
+        function openSession(sessionId) {
+            showView('trace');
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function toggleSpan(spanId) {
+            const content = document.getElementById(spanId + '-content');
+            content.classList.toggle('expanded');
+        }
+
+        function scrollToSpan(spanId) {
+            const span = document.getElementById(spanId);
+            span.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            // Highlight briefly
+            span.style.transition = 'box-shadow 0.3s';
+            span.style.boxShadow = '0 0 0 4px rgba(99, 102, 241, 0.3)';
+            setTimeout(() => {
+                span.style.boxShadow = '';
+            }, 1000);
+            // Expand if not already
+            const content = document.getElementById(spanId + '-content');
+            if (!content.classList.contains('expanded')) {
+                content.classList.add('expanded');
+            }
+        }
+
+        function toggleHints() {
+            const content = document.getElementById('hintsContent');
+            const icon = document.getElementById('hintsToggleIcon');
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                content.style.display = 'none';
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+        }
+
+        function openAssignModal() {
+            document.getElementById('assignModal').classList.add('active');
+        }
+
+        function closeAssignModal() {
+            document.getElementById('assignModal').classList.remove('active');
+        }
+
+        function assignSession() {
+            const assignee = document.getElementById('assigneeSelect').value;
+            if (!assignee) {
+                alert('Please select an assignee');
+                return;
+            }
+            const assigneeName = document.getElementById('assigneeSelect').selectedOptions[0].text;
+            document.getElementById('statusBadge').textContent = `Assigned to ${assigneeName}`;
+            document.getElementById('statusBadge').className = 'status-badge status-assigned';
+            
+            // Add timeline entry
+            const timeline = document.getElementById('timeline');
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            const item = document.createElement('div');
+            item.className = 'timeline-item';
+            item.innerHTML = `
+                <div class="timeline-time">Just now</div>
+                <div class="timeline-text">Session assigned to ${assigneeName}</div>
+            `;
+            timeline.appendChild(item);
+            
+            closeAssignModal();
+            alert(`Session assigned to ${assigneeName}. They will receive a notification with investigation hints.`);
+        }
+
+        function updateStatus() {
+            const status = document.getElementById('statusSelect').value;
+            const badge = document.getElementById('statusBadge');
+            const rootCauseForm = document.getElementById('rootCauseForm');
+            const resolutionForm = document.getElementById('resolutionForm');
+            
+            // Hide forms first
+            rootCauseForm.style.display = 'none';
+            resolutionForm.style.display = 'none';
+            
+            if (status === 'investigating') {
+                badge.textContent = 'Investigating';
+                badge.className = 'status-badge status-investigating';
+            } else if (status === 'identified') {
+                badge.textContent = 'Root Cause Identified';
+                badge.className = 'status-badge status-identified';
+                rootCauseForm.style.display = 'block';
+            } else if (status === 'implemented' || status === 'resolved') {
+                badge.textContent = status === 'implemented' ? 'Fix Implemented' : 'Resolved';
+                badge.className = 'status-badge status-identified';
+                resolutionForm.style.display = 'block';
+            } else if (status === 'escalation') {
+                badge.textContent = 'Needs Escalation';
+                badge.className = 'status-badge status-assigned';
+            }
+            
+            // Add timeline entry
+            const timeline = document.getElementById('timeline');
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            const item = document.createElement('div');
+            item.className = 'timeline-item';
+            item.innerHTML = `
+                <div class="timeline-time">Just now</div>
+                <div class="timeline-text">Status changed to "${badge.textContent}"</div>
+            `;
+            timeline.appendChild(item);
+        }
+
+        function markRootCause(spanId) {
+            const span = document.getElementById(spanId);
+            span.style.border = '2px solid var(--success)';
+            span.style.boxShadow = '0 0 0 3px rgba(16, 185, 129, 0.2)';
+            
+            // Add badge
+            const badges = span.querySelector('.span-badges');
+            const badge = document.createElement('span');
+            badge.className = 'span-badge';
+            badge.style.background = '#d1fae5';
+            badge.style.color = '#065f46';
+            badge.textContent = 'ROOT CAUSE';
+            badges.appendChild(badge);
+            
+            alert('Span marked as root cause. Update status to "Root Cause Identified" to save.');
+        }
+
+        function saveRootCause() {
+            const span = document.getElementById('rootCauseSpan').value;
+            const desc = document.getElementById('rootCauseDesc').value;
+            if (!span || !desc) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            alert('Root cause saved successfully!');
+        }
+
+        function saveResolution() {
+            const notes = document.getElementById('resolutionNotes').value;
+            const link = document.getElementById('fixLink').value;
+            alert('Resolution saved successfully!');
+        }
+
+        function showSimilarSessions() {
+            const panel = document.getElementById('similarSessions');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Close modal on overlay click
+        document.getElementById('assignModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAssignModal();
+            }
+        });
+    </script>
+</body>
+</html>
+

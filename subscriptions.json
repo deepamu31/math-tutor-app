@@ -1,0 +1,16 @@
+{
+  "subscriptions": [
+    {
+      "subscription_id": "46e9f58d-cc81-4b19-9054-51dfc2c25d55",
+      "intent": "test",
+      "email_ids": [
+        "test@example.com"
+      ],
+      "frequency": "weekly",
+      "created_at": "2025-12-29T23:05:02.541049",
+      "last_sent": null,
+      "next_send": "2026-01-05T23:05:02.541057",
+      "status": "active"
+    }
+  ]
+}

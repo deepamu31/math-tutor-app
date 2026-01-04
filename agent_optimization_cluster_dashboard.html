@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Optimization - Error Clustering Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 32px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo::before {
+            content: "📊";
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        .cluster-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .cluster-item {
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cluster-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .cluster-item.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .cluster-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .cluster-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .cluster-frequency {
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .cluster-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .trend-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .trend-up {
+            color: #c33;
+        }
+
+        .trend-down {
+            color: #3c3;
+        }
+
+        .trend-stable {
+            color: #999;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .cluster-details {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .details-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #fee;
+            color: #c33;
+        }
+
+        .priority-medium {
+            background: #ffe;
+            color: #c93;
+        }
+
+        .priority-low {
+            background: #efe;
+            color: #3c3;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .error-examples {
+            margin-top: 24px;
+        }
+
+        .example-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .example-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .example-session {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .filter-select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-top">
+            <div class="logo">Agentforce - Error Clustering Dashboard</div>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span>🔍</span>
+                    <span><strong>47</strong> clusters identified</span>
+                </div>
+                <div class="stat-item">
+                    <span>📈</span>
+                    <span><strong>1,234</strong> total errors</span>
+                </div>
+                <div class="stat-item">
+                    <span>⚡</span>
+                    <span>Last updated: <strong>2 min ago</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="filter-bar">
+            <select class="filter-select">
+                <option>All Error Types</option>
+                <option>Accuracy Errors</option>
+                <option>Process Errors</option>
+                <option>Communication Errors</option>
+            </select>
+            <select class="filter-select">
+                <option>All Severities</option>
+                <option>Critical</option>
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+            </select>
+            <select class="filter-select">
+                <option>All Trends</option>
+                <option>Increasing</option>
+                <option>Decreasing</option>
+                <option>Stable</option>
+            </select>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Cluster List -->
+            <div class="card">
+                <div class="card-title">Error Clusters</div>
+                <div class="cluster-list">
+                    <div class="cluster-item selected" onclick="selectCluster(1)">
+                        <div class="cluster-header">
+                            <div class="cluster-name">Password Reset Without Verification</div>
+                            <div class="cluster-frequency">234 errors</div>
+                        </div>
+                        <div class="cluster-meta">
+                            <span>Type: Process Error</span>
+                            <span>Severity: Critical</span>
+                            <span class="trend-indicator trend-up">📈 Increasing</span>
+                        </div>
+                    </div>
+
+                    <div class="cluster-item" onclick="selectCluster(2)">
+                        <div class="cluster-header">
+                            <div class="cluster-name">Incorrect Account Information</div>
+                            <div class="cluster-frequency">189 errors</div>
+                        </div>
+                        <div class="cluster-meta">
+                            <span>Type: Accuracy Error</span>
+                            <span>Severity: High</span>
+                            <span class="trend-indicator trend-stable">➡️ Stable</span>
+                        </div>
+                    </div>
+
+                    <div class="cluster-item" onclick="selectCluster(3)">
+                        <div class="cluster-header">
+                            <div class="cluster-name">Incomplete Response to User Questions</div>
+                            <div class="cluster-frequency">156 errors</div>
+                        </div>
+                        <div class="cluster-meta">
+                            <span>Type: Completeness Error</span>
+                            <span>Severity: Medium</span>
+                            <span class="trend-indicator trend-down">📉 Decreasing</span>
+                        </div>
+                    </div>
+
+                    <div class="cluster-item" onclick="selectCluster(4)">
+                        <div class="cluster-header">
+                            <div class="cluster-name">Unprofessional Tone in Customer Service</div>
+                            <div class="cluster-frequency">98 errors</div>
+                        </div>
+                        <div class="cluster-meta">
+                            <span>Type: Tone Error</span>
+                            <span>Severity: Medium</span>
+                            <span class="trend-indicator trend-up">📈 Increasing</span>
+                        </div>
+                    </div>
+
+                    <div class="cluster-item" onclick="selectCluster(5)">
+                        <div class="cluster-header">
+                            <div class="cluster-name">API Timeout During Data Retrieval</div>
+                            <div class="cluster-frequency">67 errors</div>
+                        </div>
+                        <div class="cluster-meta">
+                            <span>Type: Technical Error</span>
+                            <span>Severity: High</span>
+                            <span class="trend-indicator trend-stable">➡️ Stable</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Frequency Chart -->
+            <div class="card">
+                <div class="card-title">Error Frequency by Cluster</div>
+                <div class="chart-container">
+                    <canvas id="frequencyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cluster Details -->
+        <div class="cluster-details" id="clusterDetails">
+            <div class="details-header">
+                <div>
+                    <div class="details-title">Password Reset Without Verification</div>
+                    <div style="font-size: 14px; color: #666; margin-top: 4px;">Process Error • Critical Severity</div>
+                </div>
+                <div>
+                    <span class="priority-badge priority-high">High Priority Fix</span>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Total Errors</div>
+                    <div class="metric-value">234</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Frequency</div>
+                    <div class="metric-value">18.9%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Impact Score</div>
+                    <div class="metric-value">8.7</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Trend</div>
+                    <div class="metric-value trend-up">📈 +12%</div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <div class="card-title">Root Cause Analysis</div>
+                <div style="padding: 16px; background: #f8f9fa; border-radius: 6px; font-size: 14px;">
+                    <strong>Primary Root Cause:</strong> Prompt Quality<br>
+                    <strong>Description:</strong> Agent prompts do not include explicit verification steps before sending password reset links. The current prompt allows the agent to send reset links based solely on email address without verifying account ownership or checking account status.
+                </div>
+            </div>
+
+            <div class="error-examples">
+                <div class="card-title">Representative Error Examples</div>
+                <div class="example-item">
+                    <div class="example-header">
+                        <span class="example-session">Session #1247</span>
+                        <span style="color: #c33; font-weight: 600;">Critical</span>
+                    </div>
+                    <div style="margin-top: 4px;">Agent sent password reset link to john.doe@acme.com without verifying account ownership first. User reported not receiving email.</div>
+                </div>
+                <div class="example-item">
+                    <div class="example-header">
+                        <span class="example-session">Session #1189</span>
+                        <span style="color: #c33; font-weight: 600;">Critical</span>
+                    </div>
+                    <div style="margin-top: 4px;">Agent sent reset link immediately after user provided email, without asking for username or customer ID verification.</div>
+                </div>
+                <div class="example-item">
+                    <div class="example-header">
+                        <span class="example-session">Session #1123</span>
+                        <span style="color: #c93; font-weight: 600;">High</span>
+                    </div>
+                    <div style="margin-top: 4px;">Agent sent password reset without checking if account is locked or suspended, leading to security concern.</div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="createFix()">Create Fix</button>
+                <button class="btn btn-secondary" onclick="viewAllErrors()">View All 234 Errors</button>
+                <button class="btn btn-secondary" onclick="createEvaluation()">Create Evaluation</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize frequency chart
+        const ctx = document.getElementById('frequencyChart').getContext('2d');
+        const frequencyChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Password Reset', 'Incorrect Info', 'Incomplete Response', 'Unprofessional Tone', 'API Timeout'],
+                datasets: [{
+                    label: 'Error Count',
+                    data: [234, 189, 156, 98, 67],
+                    backgroundColor: [
+                        'rgba(102, 126, 234, 0.8)',
+                        'rgba(102, 126, 234, 0.7)',
+                        'rgba(102, 126, 234, 0.6)',
+                        'rgba(102, 126, 234, 0.5)',
+                        'rgba(102, 126, 234, 0.4)'
+                    ],
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        function selectCluster(id) {
+            document.querySelectorAll('.cluster-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            // In real implementation, this would load cluster details
+        }
+
+        function createFix() {
+            alert('Opening fix creation interface...');
+            // In real implementation, this would navigate to fix creation
+        }
+
+        function viewAllErrors() {
+            alert('Opening error list view...');
+            // In real implementation, this would show all errors in cluster
+        }
+
+        function createEvaluation() {
+            alert('Opening evaluation creation interface...');
+            // In real implementation, this would navigate to evaluation creation
+        }
+    </script>
+</body>
+</html>
+
